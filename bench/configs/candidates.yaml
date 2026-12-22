@@ -1,0 +1,98 @@
+# Exact candidates (spec section 2). Every revision below was read from the
+# Hugging Face API on 2026-12-22. `bench.registry` downloads at these revisions,
+# hashes the files and writes reports/candidate_registry.yaml.
+#
+# locales      officially listed by the model card, not a TLA result
+# role         mandatory | comparator | optional
+# style        documented style control reachable from reference cloning
+VCP2:
+  repo: openbmb/VoxCPM2
+  revision: 7936080b41163874f38610f46f438e2c0757f9fd
+  code: {repo: OpenBMB/VoxCPM, commit: 300e4260b509066151d623dc9c0aa922cf82232b}
+  adapter: vcp2
+  env: vcp2
+  role: mandatory
+  license: apache-2.0
+  locales: [vi, en, ja]
+  style: true
+  training: "official LoRA and full SFT"
+VNT3:
+  repo: pnnbao-ump/VieNeu-TTS-v3-Turbo
+  revision: b5daee790bf7f94da74232259b4d8388dd2b80a7
+  # The SDK loads the update/ folder by default. The model.safetensors at the
+  # repo root is an older, different architecture and is not what is evaluated.
+  subfolder: update
+  exclude: ["gguf/*", "onnx/*", "onnx_int8/*", "onnx_update/*"]
+  code: {repo: pnnbao97/VieNeu-TTS, commit: a7dc51b5fb306b415216a9064e71dbaff2d2bc3e}
+  codec: {repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano, revision: 6aa02b01e445cc585582cf0ba480bc3ea6c8dd68}
+  adapter: vnt3
+  env: vnt3
+  role: mandatory
+  license: apache-2.0
+  locales: [vi, en]
+  style: false            # `style` argument is documented as deprecated and ignored
+  training: "official per-speaker LoRA; requires CUDA"
+MOSS4:
+  repo: OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5
+  revision: d6c6076c164060c822fbc6ef9fce409cb5f99cc6
+  code: {repo: OpenMOSS/MOSS-TTS, commit: 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0}
+  codec: {repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-v2, revision: f6e20e543b33d2c252a7ef71bdf8aa71e5ff9169}
+  adapter: moss_local
+  env: moss
+  role: mandatory
+  license: apache-2.0
+  locales: [vi, en, ja]
+  style: true
+  training: "official SFT; no documented LoRA"
+QW06:
+  repo: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+  revision: 5d83992436eae1d760afd27aff78a71d676296fc
+  code: {repo: QwenLM/Qwen3-TTS, commit: 022e286b98fbec7e1e916cb940cdf532cd9f488e}
+  adapter: qwen3
+  env: qwen
+  role: comparator
+  license: apache-2.0
+  locales: [en, ja]
+  style: false            # instruction control is on CustomVoice/VoiceDesign, not Base
+  training: "official single-speaker SFT"
+QW17:
+  repo: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  revision: fd4b254389122332181a7c3db7f27e918eec64e3
+  code: {repo: QwenLM/Qwen3-TTS, commit: 022e286b98fbec7e1e916cb940cdf532cd9f488e}
+  adapter: qwen3
+  env: qwen
+  role: optional
+  license: apache-2.0
+  locales: [en, ja]
+  style: false
+  training: "official single-speaker SFT"
+MN100:
+  repo: OpenMOSS-Team/MOSS-TTS-Nano-100M
+  revision: 06763950eac213fec40672af7aed85b025716a59
+  code: {repo: OpenMOSS/MOSS-TTS-Nano, commit: dc75ef90620157bc73cd2950614c79b4eba3ee01}
+  codec: {repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano, revision: 6aa02b01e445cc585582cf0ba480bc3ea6c8dd68}
+  adapter: moss_nano
+  env: mn100
+  role: optional
+  license: apache-2.0
+  locales: [en, ja]
+  style: false
+  training: "official SFT"
+MOSS8:
+  repo: OpenMOSS-Team/MOSS-TTS-v1.5
+  revision: e67c3af90c539c7cd018ea9d11563b93126a5423
+  code: {repo: OpenMOSS/MOSS-TTS, commit: 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0}
+  adapter: null           # optional in the spec; registered but no adapter written
+  role: optional
+  license: apache-2.0
+  locales: [vi, en, ja]
+  training: "official SFT"
+CH05:
+  repo: ResembleAI/chatterbox
+  revision: 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18
+  code: {repo: resemble-ai/chatterbox, commit: ab55923c27757c90cfcc407baa57dc25a7d25217}
+  adapter: null           # optional inference-only reference; v2 and v3 weights share this repo
+  role: optional
+  license: mit
+  locales: [en, ja]
+  training: "none verified"

@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.work/
+# Private audio, weights, logs and unblinding keys never enter Git (spec section 4).
+private/
+bench/runs/
+*.wav
+*.flac
+*.safetensors

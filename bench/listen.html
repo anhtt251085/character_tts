@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening test</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  fieldset { border: 0; padding: 0; margin: 1.25rem 0; }
+  legend { font-weight: 600; padding: 0; }
+  label { display: inline-block; margin: .3rem 1rem .3rem 0; }
+  audio { width: 100%; }
+  #text { font-size: 1.25rem; }
+  button { font: inherit; padding: .5rem 1rem; margin-right: .5rem; }
+</style>
+<h1>Listening test</h1>
+<p>Use headphones in a quiet room. Take a break after 20 to 30 minutes; your answers are kept in this browser.</p>
+<p id="count" aria-live="polite"></p>
+<form id="form">
+  <p>Sample</p><audio id="item" controls></audio>
+  <p id="text"></p>
+  <fieldset data-q="naturalness"><legend>How natural does it sound? (1 very unnatural, 5 natural)</legend></fieldset>
+  <fieldset data-q="accent"><legend>How native is the accent? (1 not at all, 5 fully)</legend></fieldset>
+  <fieldset data-q="style"><legend>Which delivery do you hear?</legend></fieldset>
+  <p>Reference speaker</p><audio id="ref" controls></audio>
+  <fieldset data-q="similarity"><legend>Is the sample the same speaker? (1 clearly different, 5 clearly the same)</legend></fieldset>
+  <fieldset data-q="tags"><legend>Problems, if any</legend></fieldset>
+  <button type="button" id="back">Back</button><button>Next</button><button type="button" id="save">Download ratings</button>
+</form>
+<script>
+const items = __ITEMS__;
+const five = ["1", "2", "3", "4", "5"];
+const options = {naturalness: five, accent: five, similarity: five,
+  style: ["neutral", "cheerful", "calm", "serious"], tags: ["wrong word", "noise", "robotic rhythm", "cut off"]};
+const store = "listen-" + items[0].id;
+const answers = JSON.parse(localStorage.getItem(store) || "{}");
+const $ = id => document.getElementById(id), form = $("form");
+for (const f of form.querySelectorAll("fieldset")) {
+  const q = f.dataset.q, many = q === "tags";
+  for (const v of options[q]) {
+    const label = document.createElement("label"), input = document.createElement("input");
+    Object.assign(input, {type: many ? "checkbox" : "radio", name: q, value: v, required: !many});
+    label.append(input, " " + v); f.append(label);
+  }
+}
+let i = Math.max(0, items.findIndex(x => !answers[x.id]));
+function show() {
+  const x = items[i], a = answers[x.id] || {};
+  $("count").textContent = `Sample ${i + 1} of ${items.length}, ${Object.keys(answers).length} rated`;
+  $("item").src = `audio/${x.id}.wav`; $("ref").src = `audio/${x.ref}.wav`; $("text").textContent = x.text;
+  for (const el of form.querySelectorAll("input")) el.checked = (a[el.name] || "").split(";").includes(el.value);
+  $("back").disabled = i === 0;
+}
+form.onsubmit = e => {
+  e.preventDefault();
+  const d = new FormData(form), a = {};
+  for (const q in options) a[q] = d.getAll(q).join(";");
+  answers[items[i].id] = a; localStorage.setItem(store, JSON.stringify(answers));
+  if (i < items.length - 1) i++;
+  show(); scrollTo(0, 0);
+};
+$("back").onclick = () => { i--; show(); };
+$("save").onclick = () => {
+  const cols = Object.keys(options);
+  const csv = [["item", ...cols].join(",")].concat(Object.entries(answers).map(([id, a]) => [id, ...cols.map(c => a[c])].join(","))).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv + "\n"], {type: "text/csv"})); link.download = "ratings.csv"; link.click();
+};
+show();
+</script>
+</html>

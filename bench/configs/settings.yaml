@@ -1,0 +1,38 @@
+# Stock settings per adapter, taken from each project's own example or default.
+# Anything that silently regenerates is switched off: the spec scores the first
+# result (section 4). Dev tuning may add at most 3 configs per candidate.
+vcp2:
+  cfg_value: 2.0
+  inference_timesteps: 10
+  normalize: false
+  denoise: false
+  retry_badcase: false      # library default is true (up to 3 hidden retries)
+  # Spec style labels -> documented "(instruction)text" prefix. Draft wording.
+  styles: {cheerful: "cheerful, playful tone", calm: "calm, gentle tone", serious: "serious, sad tone"}
+vnt3:
+  temperature: 0.8
+  top_k: 25
+  top_p: 0.95
+  repetition_penalty: 1.2
+  denoise: true             # stock; reference is also trimmed to 8 s by the SDK
+  babble_retries: 0         # library default regenerates very short chunks
+moss_local:
+  audio_temperature: 1.7
+  audio_top_p: 0.8
+  audio_top_k: 25
+  audio_repetition_penalty: 1.0
+  max_new_tokens: 750       # 12.5 frames/s, so 60 s
+  codec_weight_dtype: fp32
+  codec_compute_dtype: bf16
+  styles: {cheerful: "Speak in a cheerful, playful tone.", calm: "Speak in a calm, gentle tone.", serious: "Speak in a serious, sad tone."}
+qwen3:
+  max_new_tokens: 750       # 12.5 frames/s, so 60 s
+moss_nano:
+  text_temperature: 1.0
+  text_top_p: 1.0
+  text_top_k: 50
+  audio_temperature: 0.8
+  audio_top_p: 0.95
+  audio_top_k: 25
+  audio_repetition_penalty: 1.2
+  max_new_frames: 750

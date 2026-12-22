@@ -1,0 +1,102 @@
+# TLA character TTS: base-model evaluation
+
+Harness for the TLA TTS Base Model Evaluation Spec v0.1. It covers stages S0
+(admission) and S1 (native dev benchmark). S2 to S4 are not built yet; the spec
+gates them on S0/S1 results.
+
+Read [docs/s0_findings.md](docs/s0_findings.md) first: it lists what was checked,
+what blocks the evaluation, and spec changes that need a decision.
+
+| ID | Checkpoint | Role | Adapter |
+|---|---|---|---|
+| VCP2 | openbmb/VoxCPM2 | mandatory | yes |
+| VNT3 | pnnbao-ump/VieNeu-TTS-v3-Turbo | mandatory (VI/EN) | yes |
+| MOSS4 | OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5 | mandatory | yes |
+| QW06, QW17 | Qwen/Qwen3-TTS-12Hz-{0.6B,1.7B}-Base | EN/JA comparator | yes |
+| MN100 | OpenMOSS-Team/MOSS-TTS-Nano-100M | optional | yes |
+| MOSS8, CH05 | MOSS-TTS-v1.5, chatterbox | optional | registered only |
+
+## Run S0 on the GPU host
+
+Needs an RTX 4090, `uv`, `git`, `ffmpeg` and about 60 GB of disk. Everything
+lands in `.work/` and `private/`, both ignored by Git.
+
+```bash
+uvx --with pyyaml --from huggingface_hub python -m bench.registry fetch VCP2 VNT3 MOSS4 QW06
+```
+
+```bash
+bash bench/setup_envs.sh cu128 vcp2 vnt3 moss qwen score
+```
+
+```bash
+.work/envs/score/bin/python -m bench.registry report
+```
+
+Make synthetic references, which clone no real person, and build the 30 E0 cases:
+
+```bash
+.work/envs/vcp2/bin/python -m bench.smoke_references --out private/smoke
+```
+
+```bash
+.work/envs/score/bin/python -m bench.cases E0 --references private/smoke/references.jsonl --out private/cases_e0.jsonl
+```
+
+Run each model in its own environment, with no other GPU job running:
+
+```bash
+for m in VCP2:vcp2 VNT3:vnt3 MOSS4:moss QW06:qwen; do
+  .work/envs/${m#*:}/bin/python -m bench.run ${m%:*} --cases private/cases_e0.jsonl --out private/runs/E0_${m%:*}
+done
+```
+
+Time to first audio needs native streaming (QW06 has none in its package):
+
+```bash
+for m in VCP2:vcp2 VNT3:vnt3 MOSS4:moss; do
+  .work/envs/${m#*:}/bin/python -m bench.run ${m%:*} --stream --cases private/cases_e0.jsonl --out private/runs/E0_${m%:*}_stream
+done
+```
+
+```bash
+.work/envs/score/bin/python -m bench.score --cases private/cases_e0.jsonl private/runs/E0_*
+```
+
+```bash
+.work/envs/score/bin/python -m bench.report private/runs/E0_* --out reports/e0_gpu.md
+```
+
+## Run S1 with consented speakers
+
+Record two P-DEV adults per language. Describe each reference clip in
+`private/references.jsonl`, one JSON object per line:
+
+```json
+{"reference_group": "vi01_10s", "speaker_id": "P_DEV_VI_01", "lang": "vi", "seconds": 10, "condition": "clean", "path": "audio/vi01_10s.wav", "text": "exact transcript", "session_id": "s01", "rights_id": "grant-01", "split": "dev"}
+```
+
+Each speaker needs clean 3, 10 and 30 second clips and a noisy 10 second clip.
+Records without a `rights_id`, or not in the dev split, are refused.
+Build the cases with `bench.cases E1`, then run, score and report as above.
+Add `--audio-only` for the track that withholds reference transcripts.
+
+Then collect blind ratings from native listeners:
+
+```bash
+.work/envs/score/bin/python -m bench.listen build private/runs/E1_VCP2 private/runs/E1_VNT3 private/runs/E1_MOSS4 --cases private/cases_e1.jsonl --out private/listen/vi --lang vi
+```
+
+Send raters the `private/listen/vi` folder only. The `vi.key.json` file beside
+it reveals the models. Join the CSVs they return with `bench.listen summarise`.
+
+## Rules the code enforces
+
+- Every scheduled case gives one row, failures included, from one attempt. Library
+  retries are turned off in `bench/configs/settings.yaml`.
+- Adapters never see spoken forms, critical units or accepted variants.
+- Models load from pinned local folders with the Hugging Face Hub offline.
+- With one speaker, reports give no confidence interval.
+- Reports never rank models. ASR error and speaker cosine are diagnostics.
+
+Tests: `.work/envs/score/bin/python -m pytest -q`

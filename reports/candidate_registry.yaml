@@ -1,0 +1,484 @@
+VCP2:
+  repo: openbmb/VoxCPM2
+  revision: 7936080b41163874f38610f46f438e2c0757f9fd
+  code:
+    repo: OpenBMB/VoxCPM
+    commit: 300e4260b509066151d623dc9c0aa922cf82232b
+  role: mandatory
+  license: apache-2.0
+  locales:
+  - vi
+  - en
+  - ja
+  style: true
+  training: official LoRA and full SFT
+  artifacts:
+    .gitattributes:
+      bytes: 1519
+      sha256: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+    README.md:
+      bytes: 7903
+      sha256: feb850b390aa5051b81cbdc73b048361273552f003dd386b4da9c39ec9b6f055
+    audiovae.pth:
+      bytes: 376951122
+      sha256: 94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1
+    config.json:
+      bytes: 4336
+      sha256: 405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c
+    model.safetensors:
+      bytes: 4580080592
+      sha256: f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d
+    special_tokens_map.json:
+      bytes: 1632
+      sha256: 068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76
+    tokenization_voxcpm2.py:
+      bytes: 2895
+      sha256: 84489ea32b6ee0cae22ed5480cacb6df85c46624c3119be9a2021c3649a12729
+    tokenizer.json:
+      bytes: 3676772
+      sha256: f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20
+    tokenizer_config.json:
+      bytes: 5059
+      sha256: e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b
+  code_license_sha256:
+    LICENSE: 4f10acc209addacfad28293315c74c4cd648f771ee1263a748f1781d1e0265e4
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+VNT3:
+  repo: pnnbao-ump/VieNeu-TTS-v3-Turbo
+  revision: b5daee790bf7f94da74232259b4d8388dd2b80a7
+  subfolder: update
+  code:
+    repo: pnnbao97/VieNeu-TTS
+    commit: a7dc51b5fb306b415216a9064e71dbaff2d2bc3e
+  codec:
+    repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano
+    revision: 6aa02b01e445cc585582cf0ba480bc3ea6c8dd68
+  role: mandatory
+  license: apache-2.0
+  locales:
+  - vi
+  - en
+  style: false
+  training: official per-speaker LoRA; requires CUDA
+  artifacts:
+    .gitattributes:
+      bytes: 1872
+      sha256: 8ac7707580d9e9c4ab616c2aceaf55ac26536609ae659b6f5b66fbac9b140474
+    LICENSE:
+      bytes: 11357
+      sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+    NOTICE:
+      bytes: 171
+      sha256: 4c0d69be0767f7b813293d99c429798086fee427eb9bc90cba70bbb65d1e02d3
+    README.md:
+      bytes: 15458
+      sha256: 5d5bb2de661fabc0e073b3b844dc131696fac3dddd5ea882d10fd9a849108eb7
+    config.json:
+      bytes: 1553
+      sha256: eee8e032cb936a60312f594a8156c086173a9c0255a545bd11a448f22a7c77ae
+    denoiser.onnx:
+      bytes: 42661414
+      sha256: b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b
+    model.safetensors:
+      bytes: 261835312
+      sha256: 0ea96dbb5a7618814b10fde6b5027d9589bf91208f41b8954fdf184a608e9d2c
+    speaker_encoder.onnx:
+      bytes: 28303423
+      sha256: a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73
+    special_tokens_map.json:
+      bytes: 855
+      sha256: 07a6a4c4c05e7489f6911d37a5dad11fb80529f9dd07269fe4a4f8a21bbc84d6
+    tokenizer.json:
+      bytes: 22412
+      sha256: 7ed8df3a1fa39a3a35a1ab4b72f9faa35980bea0b930ba4aa82f847d21c583af
+    tokenizer_config.json:
+      bytes: 8410
+      sha256: 2627e5edf4af46487f6956581ef9bdf74f90d1eeb7fffaeda51031aa2d1b9d86
+    update/config.json:
+      bytes: 2152
+      sha256: a9f8d9c4b4736448ab355d1a98cfe48f5e39aecf2916c37b0806c228612e9a2d
+    update/model.safetensors:
+      bytes: 247974928
+      sha256: 119003a9e121760d1c3b9b50bd675bfde8d5f3de2b12641cf97a17d3883a5da7
+    update/special_tokens_map.json:
+      bytes: 1108
+      sha256: e7ad7c838b1e3c669a85e7caf940c01267e4d2448c99a14228e6d1708d7e99e6
+    update/tokenizer.json:
+      bytes: 22320
+      sha256: 6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158
+    update/tokenizer_config.json:
+      bytes: 8617
+      sha256: 92275a9c86820184aef42a27439b1aab4605d96a694a1cc6e23970c6152c3fa6
+  codec_artifacts:
+    .gitattributes:
+      bytes: 1519
+      sha256: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+    README.md:
+      bytes: 12491
+      sha256: 83cae343211c7c482433c9758f16fc9d17046a0cd450d185b473542e87e35ef8
+    __init__.py:
+      bytes: 52
+      sha256: ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd
+    config.json:
+      bytes: 7385
+      sha256: b38892f8ba00efc18af2ad9eca999c7603f871548c2e7f99258cb1cefc70ee06
+    configuration_moss_audio_tokenizer.py:
+      bytes: 19249
+      sha256: b2d67dc4581e70f4b69b2d7eccefe32581d0c5192fe4d97fe1830e94a255b8aa
+    model-00001-of-00001.safetensors:
+      bytes: 87922568
+      sha256: 34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67
+    model.safetensors.index.json:
+      bytes: 34346
+      sha256: 2bf639e2c37c8502b1d0d92bf616b8108cb9975d42f587487a103682575b1d6d
+    modeling_moss_audio_tokenizer.py:
+      bytes: 138814
+      sha256: b14af7c188944da5101adbd4aaa9c3617d66b83507f0efbd6eb416381a105930
+  code_license_sha256:
+    LICENSE: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+MOSS4:
+  repo: OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5
+  revision: d6c6076c164060c822fbc6ef9fce409cb5f99cc6
+  code:
+    repo: OpenMOSS/MOSS-TTS
+    commit: 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0
+  codec:
+    repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-v2
+    revision: f6e20e543b33d2c252a7ef71bdf8aa71e5ff9169
+  role: mandatory
+  license: apache-2.0
+  locales:
+  - vi
+  - en
+  - ja
+  style: true
+  training: official SFT; no documented LoRA
+  artifacts:
+    .gitattributes:
+      bytes: 1570
+      sha256: 34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930
+    README.md:
+      bytes: 16442
+      sha256: c3ad1fc7c576a2a21a50f2036ff412f72cd0df68765bdc7736a834f33bd61659
+    __init__.py:
+      bytes: 254
+      sha256: fa22d925207c64e6701f9c5f97c3e14a9bad4db5c37060c6e5f1362c02bc8040
+    added_tokens.json:
+      bytes: 790
+      sha256: 39bb49db6acfb8e7510b1640f575bdc183f511d85c94ce3ee967f2a6195c4a8a
+    chat_template.jinja:
+      bytes: 4168
+      sha256: a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8
+    config.json:
+      bytes: 10045
+      sha256: 826f81f163b1b557ad13f83c4f35008f4fee5a6cb6311b4316ff3dbb25149411
+    configuration_moss_tts.py:
+      bytes: 7160
+      sha256: ab6debcb92032cb9dc91ae80aed77dbadd2e59848208baef2b062bd6def3f3be
+    gpt2_decoder.py:
+      bytes: 30896
+      sha256: f2e877104669f1e6c7cd34680f0da1a8a159e032123ee56b660b63929b6c8989
+    merges.txt:
+      bytes: 1671853
+      sha256: 8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5
+    model.safetensors:
+      bytes: 9100859544
+      sha256: 608f1ff64bc6caa9be836060fc7c78a15c4658c4a07b8d73c78d6f70d1b39c23
+    modeling_moss_tts.py:
+      bytes: 26379
+      sha256: b0a66211943ae580b087f3e71495fea2f455701a4f6c29b6d3562218f7668c5f
+    processing_moss_tts.py:
+      bytes: 37496
+      sha256: 3fc5616b1ec3408162b7d859a7696725a40525313b20f9b31a06ee55c93bd7ad
+    processor_config.json:
+      bytes: 210
+      sha256: db574bfebad009e05193196a63a4eeecd353eeca177ccfff28b9379d595d88b7
+    qwen3_decoder.py:
+      bytes: 25473
+      sha256: 100163bd7ecf31a59bafacc0b032ace9339edc992a3eb4cc80662502e04e46f0
+    special_tokens_map.json:
+      bytes: 394
+      sha256: 02a153514db64e5378c53ef164c960409882649de6f4aac8f81f66218e7f8797
+    tokenizer.json:
+      bytes: 11423220
+      sha256: 06902d1fb775216338802205886a24bc715ccc606bd872a892e3d3c83ca1b9e2
+    tokenizer_config.json:
+      bytes: 5727
+      sha256: ec2869dd4c9c7155b3460c291a6fb2b955e5068013ba7efbcaafd1c61e02abce
+    vocab.json:
+      bytes: 2776833
+      sha256: ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910
+  codec_artifacts:
+    .gitattributes:
+      bytes: 2159
+      sha256: fcb6f23f2902ca00ae60e75c53b9cb718bfea427e44ed9311ac0415cec3d99ae
+    .gitignore:
+      bytes: 36
+      sha256: 88b07aa0fbec7301d5483828a396bfbaaefa627c9a2d0f3a25b1389bb92c58e6
+    LICENSE:
+      bytes: 11324
+      sha256: 50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a
+    README.md:
+      bytes: 12976
+      sha256: f491cd9d124156d854d6a3401dc1f227d5d70373b6584b1a5f8adb908a5f7a70
+    __init__.py:
+      bytes: 52
+      sha256: ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd
+    config.json:
+      bytes: 10166
+      sha256: aeb9a0e9d88c74bf9fbaa81ee54443d463e09b5f335b3306bb798e282a10e564
+    configuration_moss_audio_tokenizer.py:
+      bytes: 19772
+      sha256: f87a7a975868ce3f0077f374f46ebd2aab610fd7a26cd7569d16827a14e29529
+    demo/demo_gt.wav:
+      bytes: 243244
+      sha256: 631608f5c8b931ece1d45adc7f40a3b3b0ae2ec056a8a08a3565b04cc5750a4b
+    images/arch.png:
+      bytes: 214969
+      sha256: 6a7108429fc230ead608a22837a27615aae3458f86e5e47d12fd3bd5d95c7058
+    images/metric.png:
+      bytes: 2347923
+      sha256: 8908818d76057ed665f2e2406c6fc2e8e62eb75e8f63e2d189847a608396ca91
+    model-00001-of-00003.safetensors:
+      bytes: 3978639168
+      sha256: 2d9f9182f17b143a23937feb87c63c08221bd28e685e4bc2fa55dcdce17fcde7
+    model-00002-of-00003.safetensors:
+      bytes: 3992738352
+      sha256: d4e48106d0254fe3b00ea0707e88fc6aee076993825e108dd9cef847f9db236e
+    model-00003-of-00003.safetensors:
+      bytes: 523681336
+      sha256: d0449fe1b0ef1f6045946867148d8166b9a91a58d0feca4a18b641494d0b22da
+    model.safetensors.index.json:
+      bytes: 191718
+      sha256: 912f52f053e04ff7e9abc8f05aa75dfbb40b31c86a0f4ad5c5a36e4aa28a624f
+    modeling_moss_audio_tokenizer.py:
+      bytes: 105970
+      sha256: 7f807e6ee77a60d512e5aa4a8f58a1d5af4e3722f4ab350d70dd538429391cb9
+  code_license_sha256:
+    LICENSE: e83b87b4c86fc39a3e3278705e02f3599d63b0a9fd006a6ec7aa721d38d4086d
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+QW06:
+  repo: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+  revision: 5d83992436eae1d760afd27aff78a71d676296fc
+  code:
+    repo: QwenLM/Qwen3-TTS
+    commit: 022e286b98fbec7e1e916cb940cdf532cd9f488e
+  role: comparator
+  license: apache-2.0
+  locales:
+  - en
+  - ja
+  style: false
+  training: official single-speaker SFT
+  artifacts:
+    .gitattributes:
+      bytes: 1519
+      sha256: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+    README.md:
+      bytes: 3640
+      sha256: 181187b6057906bd960bc7f938d0b7a16652509776a0d52c4885b4ae5ccda0ea
+    config.json:
+      bytes: 4494
+      sha256: 2e714c787c8edb98b05432685cddb634add2de4d4e645f653d68251ef72ba011
+    generation_config.json:
+      bytes: 245
+      sha256: f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa
+    merges.txt:
+      bytes: 1671839
+      sha256: 599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3
+    model.safetensors:
+      bytes: 1829344272
+      sha256: 180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6
+    preprocessor_config.json:
+      bytes: 127
+      sha256: efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119
+    speech_tokenizer/config.json:
+      bytes: 2336
+      sha256: ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167
+    speech_tokenizer/configuration.json:
+      bytes: 76
+      sha256: 6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd
+    speech_tokenizer/model.safetensors:
+      bytes: 682293092
+      sha256: 836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258
+    speech_tokenizer/preprocessor_config.json:
+      bytes: 234
+      sha256: fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb
+    tokenizer_config.json:
+      bytes: 7344
+      sha256: dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670
+    vocab.json:
+      bytes: 2776833
+      sha256: ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910
+  code_license_sha256:
+    LICENSE: a44a6081c73ad75f0255bb2bb5cab74ef1829565a895a24e53a4f11290ab7655
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+QW17:
+  repo: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  revision: fd4b254389122332181a7c3db7f27e918eec64e3
+  code:
+    repo: QwenLM/Qwen3-TTS
+    commit: 022e286b98fbec7e1e916cb940cdf532cd9f488e
+  role: optional
+  license: apache-2.0
+  locales:
+  - en
+  - ja
+  style: false
+  training: official single-speaker SFT
+  artifacts: not downloaded
+  code_license_sha256:
+    LICENSE: a44a6081c73ad75f0255bb2bb5cab74ef1829565a895a24e53a4f11290ab7655
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+MN100:
+  repo: OpenMOSS-Team/MOSS-TTS-Nano-100M
+  revision: 06763950eac213fec40672af7aed85b025716a59
+  code:
+    repo: OpenMOSS/MOSS-TTS-Nano
+    commit: dc75ef90620157bc73cd2950614c79b4eba3ee01
+  codec:
+    repo: OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano
+    revision: 6aa02b01e445cc585582cf0ba480bc3ea6c8dd68
+  role: optional
+  license: apache-2.0
+  locales:
+  - en
+  - ja
+  style: false
+  training: official SFT
+  artifacts:
+    .gitattributes:
+      bytes: 1602
+      sha256: e84e17a8cb1aff5e01612b4ba50dce852f3ccc353a08b8643db5fda256362066
+    .gitignore:
+      bytes: 11
+      sha256: 0cd064765b740a9d791f15266ee55d644b4b0cf40294754c21d5901ed9c781c3
+    README.md:
+      bytes: 10818
+      sha256: 65e20e87dc15826cf61ef4b2cdc293bd5987dc0dbb18cc472f0416a9a76c4020
+    __init__.py:
+      bytes: 800
+      sha256: 1e297cb29e5780863a21415c8f5c61aad9aebaae807bae20a9a94492249495cb
+    assets/images/OpenMOSS_Logo.png:
+      bytes: 31912
+      sha256: 1693063e8714371ed4b04046d49173d120ce8c42d29168dd148afc555cb919d3
+    assets/images/arch_moss_audio_tokenizer_nano.png:
+      bytes: 173786
+      sha256: 2975096ead35b386724868a86a79de46a044eea2cbb815fb75b16f8ac9511db4
+    assets/images/concept.png:
+      bytes: 2233281
+      sha256: 18c079211d63da4e3bc622d49c72ecb96d0f5f078fc912fb5f29065cd4ad3a5f
+    assets/images/mosi-logo.png:
+      bytes: 25248
+      sha256: d83a75af3f1822ea51f8c5ee07df5de580d7edc734924a4ca706b1856878fcfe
+    assets/images/wechat.jpg:
+      bytes: 11066
+      sha256: d14f8415797dbf747bf2236eb6a5f7d3ece7d5b6ba26f090b05f2e59e4a8b8bd
+    config.json:
+      bytes: 5210
+      sha256: ba36b08c80d4ae0805a2bab32b6ac90ec0d1815d01d3854ba42811db1d5bde99
+    configuration_moss_tts_nano.py:
+      bytes: 5033
+      sha256: 6f77da729d829e57f08872fcee10e05bb4358305cb175747650d8d05f23c1020
+    gpt2_decoder.py:
+      bytes: 26647
+      sha256: cee01966c5eeeb8f84b83c7a197615b2d7fa876118992dae8a8f851688d868d7
+    modeling_moss_tts_nano.py:
+      bytes: 110984
+      sha256: b68ffef1173eb39625dc9321f4ca4bfb7644dff54463e08df348e045b8cb5e04
+    prompting.py:
+      bytes: 2727
+      sha256: 24c1675e08071fc4b70fbc8f531c5f073234b029c55f3f6a8590891c2cb5f583
+    pytorch_model.bin:
+      bytes: 234693095
+      sha256: 24003f2f11ac8a2cbf70514db2d8f1c02fb451aa6b3c0bffc9da09f31cd7caa5
+    special_tokens_map.json:
+      bytes: 552
+      sha256: 358c249e2fb29060c6b73157d428853b0c48710deffc8ee670ab1013880946c9
+    tokenization_moss_tts_nano.py:
+      bytes: 3558
+      sha256: 22872a5cf91aaefcd93b2563a7c9f01996ec4c8da8f1efd670cbe4710474a6cd
+    tokenizer.model:
+      bytes: 470897
+      sha256: c353ee1479b536bf414c1b247f5542b6607fb8ae91320e5af1781fee200fddff
+    tokenizer_config.json:
+      bytes: 1140
+      sha256: 2e00db82fd2ba8020e7263a25f31bb8ec6c5cefbfe0b5e0bbd4723ae874d1be1
+  codec_artifacts:
+    .gitattributes:
+      bytes: 1519
+      sha256: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+    README.md:
+      bytes: 12491
+      sha256: 83cae343211c7c482433c9758f16fc9d17046a0cd450d185b473542e87e35ef8
+    __init__.py:
+      bytes: 52
+      sha256: ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd
+    config.json:
+      bytes: 7385
+      sha256: b38892f8ba00efc18af2ad9eca999c7603f871548c2e7f99258cb1cefc70ee06
+    configuration_moss_audio_tokenizer.py:
+      bytes: 19249
+      sha256: b2d67dc4581e70f4b69b2d7eccefe32581d0c5192fe4d97fe1830e94a255b8aa
+    model-00001-of-00001.safetensors:
+      bytes: 87922568
+      sha256: 34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67
+    model.safetensors.index.json:
+      bytes: 34346
+      sha256: 2bf639e2c37c8502b1d0d92bf616b8108cb9975d42f587487a103682575b1d6d
+    modeling_moss_audio_tokenizer.py:
+      bytes: 138814
+      sha256: b14af7c188944da5101adbd4aaa9c3617d66b83507f0efbd6eb416381a105930
+  code_license_sha256:
+    LICENSE: 1dc6904a1959e039b44569c6a726a611f75287051284de1b6cc0dc7712b14d11
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+MOSS8:
+  repo: OpenMOSS-Team/MOSS-TTS-v1.5
+  revision: e67c3af90c539c7cd018ea9d11563b93126a5423
+  code:
+    repo: OpenMOSS/MOSS-TTS
+    commit: 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0
+  role: optional
+  license: apache-2.0
+  locales:
+  - vi
+  - en
+  - ja
+  training: official SFT
+  artifacts: not downloaded
+  code_license_sha256:
+    LICENSE: e83b87b4c86fc39a3e3278705e02f3599d63b0a9fd006a6ec7aa721d38d4086d
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated
+CH05:
+  repo: ResembleAI/chatterbox
+  revision: 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18
+  code:
+    repo: resemble-ai/chatterbox
+    commit: ab55923c27757c90cfcc407baa57dc25a7d25217
+  role: optional
+  license: mit
+  locales:
+  - en
+  - ja
+  training: none verified
+  artifacts: not downloaded
+  code_license_sha256:
+    LICENSE: 4248e910a928849fe5815a0f9236e17fa07768d95b9193212752c464b93d6caa
+  provenance_decision: not validated
+  counsel_decision: not validated
+  owner_signoff: not validated

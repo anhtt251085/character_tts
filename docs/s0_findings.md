@@ -42,8 +42,8 @@ their weights were not downloaded or hashed.
    for inference.
 3. **VNT3's English text front end misreads common formats.** Its normalizer,
    called directly, returns "march three rd" for "March 3rd", "p dot m" for "p.m.",
-   and "one một phần hai hours" for "1½ hours". Run the normalized-text track to
-   separate this from the voice model.
+   and "one một phần hai hours" for "1½ hours". Run the `--spoken-text`
+   track to separate this from the voice model.
 4. **VNT3 ignores reference audio after 8 seconds.** The spec's 10 and 30 second
    conditions therefore collapse into one for this model.
 5. **Three candidates have no style control when cloning.** VNT3 documents its

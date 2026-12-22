@@ -79,7 +79,8 @@ Record two P-DEV adults per language. Describe each reference clip in
 Each speaker needs clean 3, 10 and 30 second clips and a noisy 10 second clip.
 Records without a `rights_id`, or not in the dev split, are refused.
 Build the cases with `bench.cases E1`, then run, score and report as above.
-Add `--audio-only` for the track that withholds reference transcripts.
+Add `--audio-only` for the track that withholds reference transcripts, and
+`--spoken-text` for the track that sends normalized text to every model.
 
 Then collect blind ratings from native listeners:
 
@@ -94,7 +95,8 @@ it reveals the models. Join the CSVs they return with `bench.listen summarise`.
 
 - Every scheduled case gives one row, failures included, from one attempt. Library
   retries are turned off in `bench/configs/settings.yaml`.
-- Adapters never see spoken forms, critical units or accepted variants.
+- Adapters never see critical units, accepted variants or target audio, and see
+  the spoken form only in the `--spoken-text` track.
 - Models load from pinned local folders with the Hugging Face Hub offline.
 - With one speaker, reports give no confidence interval.
 - Reports never rank models. ASR error and speaker cosine are diagnostics.

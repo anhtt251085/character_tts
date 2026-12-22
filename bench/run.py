@@ -21,7 +21,7 @@ from .adapters.base import Reference, Request, Unsupported
 from .io import load_config, read_jsonl, sha256
 from .registry import paths
 
-NOT_SENT = ("spoken_text", "critical_units", "allowed_variants")  # answers: scorer only
+NOT_SENT = ("spoken_text", "critical_units", "allowed_variants")  # kept out of result rows
 
 
 class CaseTimeout(Exception):
@@ -85,7 +85,8 @@ def run_case(adapter, spec, case, a, cache, out):
     import soundfile as sf
 
     row = {k: v for k, v in case.items() if k not in NOT_SENT}
-    row.update(model=spec["id"], mode="stream" if a.stream else "full", retries=0)
+    row.update(model=spec["id"], mode="stream" if a.stream else "full", retries=0,
+               text_track="spoken" if a.spoken_text else "raw")
     if case["lang"] not in spec["locales"]:
         return {**row, "status": "unsupported", "error": "locale not listed by the model card"}
     signal.alarm(a.timeout)
@@ -96,7 +97,8 @@ def run_case(adapter, spec, case, a, cache, out):
             t = time.perf_counter()
             cache[key] = adapter.prepare_reference(ref), time.perf_counter() - t
         prepared, row["enroll_s"] = cache[key]
-        req = Request(case["text"], case["lang"], case["style"], case["request_seed"], not a.audio_only)
+        text = case["spoken_text"] if a.spoken_text else case["text"]
+        req = Request(text, case["lang"], case["style"], case["request_seed"], not a.audio_only)
         audio, ttfa, wall = generate(adapter, req, prepared, a.stream, a.device.startswith("cuda"))
         seconds = len(audio) / adapter.sample_rate
         row.update(
@@ -143,6 +145,7 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--stream", action="store_true", help="use native streaming and record time to first audible audio")
     ap.add_argument("--audio-only", action="store_true", help="withhold reference transcripts from every model")
+    ap.add_argument("--spoken-text", action="store_true", help="send the normalized spoken form, to isolate the text front end")
     ap.add_argument("--timeout", type=int, default=300, help="seconds per case")
     ap.add_argument("--only", help="regex on case_id")
     a = ap.parse_args()

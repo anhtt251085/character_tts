@@ -105,11 +105,23 @@ def test_every_case_gives_one_row_and_one_attempt(references, tmp_path, result, 
     case = cases.build("E0", PROMPTS, cases.load_references(references[0]))[0]
     (tmp_path / "wav").mkdir()
     fake = Fake(result)
-    args = SimpleNamespace(stream=False, timeout=5, audio_only=False, device="cpu")
+    args = SimpleNamespace(stream=False, spoken_text=False, timeout=5, audio_only=False, device="cpu")
     row = run.run_case(fake, {"id": "X", "locales": ["vi"], "style": False}, case, args, {}, tmp_path)
     assert row["status"] == status and fake.calls == 1
     assert not set(run.NOT_SENT) & set(row)  # answers never leave the case list
     json.dumps(row)
+
+
+def test_spoken_text_track_sends_the_normalized_form(references, tmp_path):
+    from types import SimpleNamespace
+
+    case = next(c for c in cases.build("E0", PROMPTS, cases.load_references(references[0])) if c["prompt_id"] == "vi_05")
+    (tmp_path / "wav").mkdir()
+    for spoken, key in ((False, "text"), (True, "spoken_text")):
+        fake = Fake(np.ones(2000, "float32"))
+        args = SimpleNamespace(stream=False, spoken_text=spoken, timeout=5, audio_only=False, device="cpu")
+        row = run.run_case(fake, {"id": "X", "locales": ["vi"], "style": False}, case, args, {}, tmp_path)
+        assert fake.request.text == case[key] and row["text_track"] == ("spoken" if spoken else "raw")
 
 
 def test_report_keeps_failures_in_the_denominator(tmp_path):

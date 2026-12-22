@@ -61,18 +61,19 @@ class MossLocal(Adapter):
         return to_numpy(decoded.audio_codes_list[0])
 
     def stream(self, req, ref):
-        """Upstream's streaming helper, which accepts no style instruction."""
+        """Upstream's streaming helper, plus the style instruction it leaves unset."""
         import tempfile
 
         import torch
 
-        if self.style_text(req):
-            from .base import Unsupported
+        if not hasattr(self, "helper"):
+            sys.path.insert(0, f"{self.code_dir}/moss_tts_local_v1.5")
+            import streaming
 
-            raise Unsupported("upstream streaming helper takes no style instruction")
-        sys.path.insert(0, f"{self.code_dir}/moss_tts_local_v1.5")
-        import streaming as S
-
+            self.helper, self.prompt_fields = streaming, streaming._build_prompt_fields
+        S = self.helper
+        style = self.style_text(req)
+        S._build_prompt_fields = lambda r: {**self.prompt_fields(r), "instruction": style}
         tok = self.processor.audio_tokenizer
         s = self.settings
         runtime = S.StreamingRuntime(

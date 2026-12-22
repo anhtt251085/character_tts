@@ -15,7 +15,8 @@ from .metrics.audio import audio_checks
 from .metrics.text import best_error
 
 ASR = ("Systran/faster-whisper-large-v3", "edaa852ec7e145841d8ffdb056a99866b5f0a478")
-ENCODER = "speechbrain/spkrec-ecapa-voxceleb"  # no candidate conditions on this encoder
+# No candidate conditions on this encoder.
+ENCODER = ("speechbrain/spkrec-ecapa-voxceleb", "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286")
 
 
 def load_mono(path, sr=16000):
@@ -33,7 +34,10 @@ class Scorer:
         path = asr_model or snapshot_download(ASR[0], revision=ASR[1])
         self.asr_name = asr_model or "@".join(ASR)
         self.asr = WhisperModel(path, device=device, compute_type="float16" if device == "cuda" else "int8")
-        self.encoder = EncoderClassifier.from_hparams(ENCODER, run_opts={"device": device})
+        enc = snapshot_download(ENCODER[0], revision=ENCODER[1])
+        self.encoder = EncoderClassifier.from_hparams(
+            enc, savedir=enc, overrides={"pretrained_path": enc}, run_opts={"device": device}
+        )
         self.cache = {}
 
     def transcribe(self, wav, lang):
@@ -61,7 +65,7 @@ class Scorer:
             "cer": round(best_error(case, hyp, "char"), 4),
             "ref_cosine": round(float(self.embed(wav) @ self.cache[ref]), 4),
             **audio_checks(x, sr),
-            "scorers": {"asr": self.asr_name, "encoder": ENCODER},
+            "scorers": {"asr": self.asr_name, "encoder": "@".join(ENCODER)},
         }
 
 

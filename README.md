@@ -22,7 +22,7 @@ Needs an RTX 4090, `uv`, `git`, `ffmpeg` and about 60 GB of disk. Everything
 lands in `.work/` and `private/`, both ignored by Git.
 
 ```bash
-uvx --with pyyaml --from huggingface_hub python -m bench.registry fetch VCP2 VNT3 MOSS4 QW06
+uv run --no-project --with huggingface_hub --with pyyaml python -m bench.registry fetch VCP2 VNT3 MOSS4 QW06
 ```
 
 ```bash

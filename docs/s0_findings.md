@@ -20,9 +20,9 @@ and owner sign-off are "not validated" for every model in
 
 | Model | Weights | Listed languages | CPU smoke run | Training check |
 |---|---|---|---|---|
-| VCP2 | Apache 2.0 | VI, EN, JA | @VCP2@ | Not run, needs GPU |
+| VCP2 | Apache 2.0 | VI, EN, JA | 6/6 cases, streaming works | Not run, needs GPU |
 | VNT3 | Apache 2.0 | VI, EN | 20/20 cases, streaming works | Not run; script refuses to start without CUDA |
-| MOSS4 | Apache 2.0 | VI, EN, JA | @MOSS4@ | Not run, and likely blocked on 24 GB (below) |
+| MOSS4 | Apache 2.0 | VI, EN, JA | 4/4 cases, streaming works | Not run, and likely blocked on 24 GB (below) |
 | QW06 | Apache 2.0 | EN, JA | 20/20 cases, no streaming in package | Not run, needs GPU |
 | MN100 | Apache 2.0 | EN, JA | 20/20 cases, streaming works | Not run, needs GPU |
 
@@ -59,7 +59,13 @@ their weights were not downloaded or hashed.
    needs native listeners.
 9. **CH05 is retired.** Its README says it is unmaintained since August 2026, so I
    suggest dropping it.
-10. **VieNeu v4 is not a candidate.** It is newer, but proprietary and API-only,
+10. **MOSS4 prints a tokenizer warning.** With upstream's pinned `transformers` 5.0.0
+    it says the tokenizer regex may be wrong. Ask upstream before S1.
+11. **MN100's adapter is not yet at product parity.** It skips the WeText and robust
+    text cleanup that upstream's `infer.py` enables by default. Its Japanese smoke
+    output misread kanji and numbers, which may come from this. Add the cleanup
+    before using MN100 in S1.
+12. **VieNeu v4 is not a candidate.** It is newer, but proprietary and API-only,
     which fails the self-hosting requirement.
 
 ## Smoke results
@@ -71,9 +77,25 @@ Do not compare models with them:
 - The CPU was shared between jobs, so RTF and TTFA say nothing about a GPU.
 - The ASR was `whisper-large-v3-turbo`, not the pinned `large-v3`, and it has not
   been checked against human recordings.
-- VCP2 and MOSS4 ran a subset, because they are slow on a CPU.
+- VCP2 and MOSS4 ran a subset, because they are slow on a CPU. Streaming was
+  checked on 1 case each for VCP2 and MOSS4, and 4 each for VNT3 and MN100.
 
-@TABLE@
+| Model | Lang | Completed | ASR error | Reference cosine |
+|---|---|---|---|---|
+| VCP2 | VI | 3/3 | 0.037 | 0.80 |
+| VCP2 | EN | 2/2 | 0.000 | 0.66 |
+| VCP2 | JA | 1/1 | 0.000 | 0.82 |
+| VNT3 | VI | 10/10 | 0.055 | 0.71 |
+| VNT3 | EN | 10/10 | 0.070 | 0.51 |
+| MOSS4 | VI | 2/2 | 0.196 | 0.69 |
+| MOSS4 | EN | 1/1 | 0.000 | 0.64 |
+| MOSS4 | JA | 1/1 | 0.167 | 0.79 |
+| QW06 | EN | 10/10 | 0.088 | 0.70 |
+| QW06 | JA | 10/10 | 0.037 | 0.83 |
+| MN100 | EN | 10/10 | 0.036 | 0.55 |
+| MN100 | JA | 10/10 | 0.422 | 0.77 |
+
+ASR error counts syllables for VI, words for EN and characters for JA.
 
 ## Next steps
 

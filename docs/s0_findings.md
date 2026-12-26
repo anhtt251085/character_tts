@@ -10,7 +10,29 @@ tested on a 4-core CPU with synthetic voices. Three things block the rest.
 |---|---|---|
 | A host with an RTX 4090 24 GB | This session had no GPU. Latency, VRAM and training checks need one. | Rest of S0, S1 onward |
 | P-DEV recordings: 2 consenting adults per language, 30 min each | The spec forbids public voices, and synthetic ones say nothing about identity. | S1 |
-| Decisions on language scope, gates, weights and rights | The spec requires approval before the benchmark is locked. | S3, S4 |
+| Decisions on gates, weights and rights | The spec requires approval before the benchmark is locked. | S3, S4 |
+
+## Language scope
+
+Japanese is required at launch (project decision, 2026-12-26). This section assumes
+Vietnamese and English are required too, as in the spec. Under gate L1, a model
+that does not officially support all three cannot be the single backbone.
+
+| Model | Role now |
+|---|---|
+| VCP2, MOSS4 | The two candidates for the single backbone |
+| MOSS8 | Also lists all three, but is optional, larger (17 GB of weights) and has no adapter yet |
+| VNT3 | VI/EN comparator only |
+| QW06, QW17, MN100, CH05 | EN/JA comparators only |
+
+What follows from this:
+
+- If MOSS4 cannot be fine-tuned (finding 1), VCP2 is the only mandatory candidate
+  left. Decide early whether to pay for a larger GPU for MOSS4 training.
+- S2 needs one EN and one JA actor, 3 hours each, as well as the VI actors. Without
+  them the spec marks the unified adaptation score incomplete.
+- If neither candidate passes, the spec allows a language-routed setup such as VNT3
+  for VI and QW06 for EN/JA, but only with explicit approval.
 
 ## Admission status
 

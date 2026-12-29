@@ -22,7 +22,7 @@ for env in "$@"; do
              safetensors==0.6.2 numpy==2.1.0 einops==0.8.1 scipy==1.16.2 librosa==0.11.0 tiktoken==0.12.0 orjson==3.11.4 ;;
     qwen)  pip qwen torch==2.8.0 torchaudio==2.8.0 "qwen-tts @ file://$code/Qwen3-TTS" ;;
     mn100) pip mn100 torch==2.7.0 torchaudio==2.7.0 transformers==4.57.1 sentencepiece numpy ;;
-    score) pip score torch==2.8.0 torchaudio==2.8.0 faster-whisper speechbrain requests librosa huggingface_hub pytest ;;
+    score) pip score torch==2.8.0 torchaudio==2.8.0 faster-whisper "transformers>=5.27.0" speechbrain requests librosa huggingface_hub pytest ;;
     *) echo "unknown env: $env" >&2; exit 1 ;;
   esac
   uv pip freeze -q -p ".work/envs/$env" > ".work/envs/$env.lock"

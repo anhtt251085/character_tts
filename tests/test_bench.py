@@ -8,7 +8,7 @@ from bench.adapters.base import Unsupported
 from bench.io import load_config, read_jsonl, write_jsonl
 from bench.metrics.audio import audio_checks
 from bench.metrics.stats import cluster_ci
-from bench.metrics.text import best_error, error_rate
+from bench.metrics.text import best_error, error_rate, expand
 
 PROMPTS = read_jsonl(cases.PROMPTS)
 
@@ -26,9 +26,24 @@ def test_japanese_uses_characters_and_english_words():
 
 def test_best_error_accepts_written_spoken_and_variant_forms():
     p = next(p for p in PROMPTS if p["prompt_id"] == "vi_05")
-    for form in (p["text"], p["spoken_text"], *p["allowed_variants"]):
+    for form in (p["text"], p["spoken_text"], *(f for v in p["allowed_variants"] for f in expand(v))):
         assert best_error(p, form) == 0
     assert best_error(p, "Mã đặt chỗ là năm bảy ba, lúc bảy giờ ba mươi.") > 0
+
+
+def test_mixed_digits_and_words_are_spelling_but_a_wrong_number_is_an_error():
+    by_id = {p["prompt_id"]: p for p in PROMPTS}
+    assert expand("a {b|{c|d} e}") == ["a b", "a c e", "a d e"]
+    for pid, same, wrong in (
+        ("vi_05", "Mã đặt chỗ là 572 lúc bảy giờ ba mươi", "Mã đặt chỗ là 573 lúc bảy giờ ba mươi"),
+        ("en_05", "The total is 27.50 dollars.", "The total is 27.15 dollars."),
+        ("ja_08", "合計は3800円、重さは二点五キロです。", "合計は1800円、重さは2.5キロです。"),
+    ):
+        assert best_error(by_id[pid], same) == 0
+        assert best_error(by_id[pid], wrong) > 0
+    for p in PROMPTS:
+        for v in p["allowed_variants"]:
+            assert not any(c in f for f in expand(v) for c in "{}|")
 
 
 def test_ci_needs_two_speakers():
@@ -126,10 +141,14 @@ def test_spoken_text_track_sends_the_normalized_form(references, tmp_path):
 
 def test_report_keeps_failures_in_the_denominator(tmp_path):
     base = dict(lang="vi", speaker_id="a")
-    write_jsonl(tmp_path / "scores.jsonl", [{**base, "case_id": "1", "status": "ok", "asr_error": 0.1},
+    write_jsonl(tmp_path / "scores.jsonl", [{**base, "case_id": "1", "status": "ok", "asr_error": 0.1,
+                                             "asr2_error": 0.3},
                                             {**base, "case_id": "2", "status": "oom", "error": "x"}])
     text = report.summarise([tmp_path])
     assert "1/2" in text and "`2`: oom" in text
+    assert "| 0.100 | 0.300 |" in text  # both recognisers are shown, never averaged
+    header, rule, *body = text.splitlines()[:3]
+    assert header.count("|") == rule.count("|") == body[0].count("|")
 
 
 def test_registry_is_pinned_and_hidden_retries_are_off():

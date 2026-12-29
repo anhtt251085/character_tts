@@ -63,6 +63,10 @@ done
 .work/envs/score/bin/python -m bench.score --cases private/cases_e0.jsonl private/runs/E0_*
 ```
 
+Scoring transcribes every clip with Whisper large-v3 and Cohere Transcribe 2 (a 4.3 GB
+download on first use). The report shows both error rates and never averages them.
+Listen to clips where they disagree.
+
 ```bash
 .work/envs/score/bin/python -m bench.report private/runs/E0_* --out reports/e0_gpu.md
 ```

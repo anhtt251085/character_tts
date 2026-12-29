@@ -36,7 +36,19 @@ def error_rate(ref, hyp, lang, unit=None):
     return edit_distance(ref, hyp) / len(ref)
 
 
+def expand(form):
+    """"{7|seven} {pm|p.m.}" gives every combination, innermost braces first.
+
+    Recognisers mix digits and words freely; that is spelling, not a misreading.
+    """
+    slot = re.search(r"\{([^{}]*)\}", form)
+    if not slot:
+        return [form]
+    forms = (f for alt in slot[1].split("|") for f in expand(form[:slot.start()] + alt + form[slot.end():]))
+    return list(dict.fromkeys(forms))
+
+
 def best_error(case, hyp, unit=None):
     """Lowest error over the written, spoken and pre-approved variant forms."""
-    forms = [case["text"], case["spoken_text"], *case.get("allowed_variants", [])]
+    forms = [case["text"], case["spoken_text"], *(f for v in case.get("allowed_variants", []) for f in expand(v))]
     return min(error_rate(f, hyp, case["lang"], unit) for f in forms)

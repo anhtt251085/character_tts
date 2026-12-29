@@ -78,7 +78,7 @@ their weights were not downloaded or hashed.
    `model.safetensors` at the repo root. The registry pins `update/`.
 8. **ASR cannot judge Vietnamese tones.** On "Ma, má, mà, mả, mã, mạ" the ASR wrote
    "má" for most syllables. That could be the ASR or the voice, so the tone gate
-   needs native listeners.
+   needs native listeners. Cohere Transcribe 2 had the same trouble on that line.
 9. **CH05 is retired.** Its README says it is unmaintained since August 2026, so I
    suggest dropping it.
 10. **MOSS4 prints a tokenizer warning.** With upstream's pinned `transformers` 5.0.0
@@ -97,25 +97,29 @@ Do not compare models with them:
 
 - Each language has one synthetic voice, made by VCP2 itself.
 - The CPU was shared between jobs, so RTF and TTFA say nothing about a GPU.
-- The ASR was `whisper-large-v3-turbo`, not the pinned `large-v3`, and it has not
-  been checked against human recordings.
+- Whisper was `large-v3-turbo`, not the pinned `large-v3`, and has not been checked
+  against human recordings. Cohere Transcribe 2, added 2026-12-29, is the pinned
+  version. Our wrapper gave its published transcripts on 6 of 6 real FLEURS clips.
+- Prompt variants now accept digits and words mixed ("572 lúc bảy giờ ba mươi"),
+  because the recognisers do that. The error rates below use the new variants. Added
+  variants only mix readings that were already listed, and still need linguist review.
 - VCP2 and MOSS4 ran a subset, because they are slow on a CPU. Streaming was
   checked on 1 case each for VCP2 and MOSS4, and 4 each for VNT3 and MN100.
 
-| Model | Lang | Completed | ASR error | Reference cosine |
-|---|---|---|---|---|
-| VCP2 | VI | 3/3 | 0.037 | 0.80 |
-| VCP2 | EN | 2/2 | 0.000 | 0.66 |
-| VCP2 | JA | 1/1 | 0.000 | 0.82 |
-| VNT3 | VI | 10/10 | 0.055 | 0.71 |
-| VNT3 | EN | 10/10 | 0.070 | 0.51 |
-| MOSS4 | VI | 2/2 | 0.196 | 0.69 |
-| MOSS4 | EN | 1/1 | 0.000 | 0.64 |
-| MOSS4 | JA | 1/1 | 0.167 | 0.79 |
-| QW06 | EN | 10/10 | 0.088 | 0.70 |
-| QW06 | JA | 10/10 | 0.037 | 0.83 |
-| MN100 | EN | 10/10 | 0.036 | 0.55 |
-| MN100 | JA | 10/10 | 0.422 | 0.77 |
+| Model | Lang | Completed | Whisper error | Cohere error | Reference cosine |
+|---|---|---|---|---|---|
+| VCP2 | VI | 3/3 | 0.037 | 0.000 | 0.80 |
+| VCP2 | EN | 2/2 | 0.000 | 0.000 | 0.66 |
+| VCP2 | JA | 1/1 | 0.000 | 0.000 | 0.82 |
+| VNT3 | VI | 10/10 | 0.055 | 0.050 | 0.71 |
+| VNT3 | EN | 10/10 | 0.035 | 0.025 | 0.51 |
+| MOSS4 | VI | 2/2 | 0.196 | 0.134 | 0.69 |
+| MOSS4 | EN | 1/1 | 0.000 | 0.000 | 0.64 |
+| MOSS4 | JA | 1/1 | 0.167 | 0.000 | 0.79 |
+| QW06 | EN | 10/10 | 0.088 | 0.096 | 0.70 |
+| QW06 | JA | 10/10 | 0.037 | 0.026 | 0.83 |
+| MN100 | EN | 10/10 | 0.027 | 0.057 | 0.55 |
+| MN100 | JA | 10/10 | 0.422 | 0.251 | 0.77 |
 
 ASR error counts syllables for VI, words for EN and characters for JA.
 

@@ -27,8 +27,8 @@ def median(rows, key, digits):
 
 def summarise(run_dirs):
     lines = [
-        "| Run | Lang | Cases | Completed | Speakers | ASR error (95% CI) | CER | Reference cosine | RTF p50 | TTFA p50 ms |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Run | Lang | Cases | Completed | Speakers | Whisper error (95% CI) | Cohere error (95% CI) | CER (Whisper) | Reference cosine | RTF p50 | TTFA p50 ms |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     failures = []
     for run in run_dirs:
@@ -40,12 +40,12 @@ def summarise(run_dirs):
                 continue
             status = Counter(r["status"] for r in sub)
             if set(status) == {"unsupported"}:
-                lines.append(f"| {run.name} | {lang} | {len(sub)} | locale unsupported | | | | | | |")
+                lines.append(f"| {run.name} | {lang} | {len(sub)} | locale unsupported | | | | | | | |")
                 continue
             ok = [r for r in sub if r["status"] == "ok"]
             lines.append(
                 f"| {run.name} | {lang} | {len(sub)} | {len(ok)}/{len(sub)} | {len({r['speaker_id'] for r in sub})} "
-                f"| {cell(ok, 'asr_error')} | {cell(ok, 'cer')} | {cell(ok, 'ref_cosine')} "
+                f"| {cell(ok, 'asr_error')} | {cell(ok, 'asr2_error')} | {cell(ok, 'cer')} | {cell(ok, 'ref_cosine')} "
                 f"| {median(ok, 'rtf', 2)} | {median(ok, 'ttfa_ms', 0)} |"
             )
             failures += [f"- `{run.name}` `{r['case_id']}`: {r['status']}, {r.get('error')}" for r in sub if r["status"] != "ok"]

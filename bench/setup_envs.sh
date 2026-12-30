@@ -2,6 +2,7 @@
 # One venv per candidate: their torch/transformers pins conflict.
 #   bash bench/setup_envs.sh cu128 vcp2 vnt3 moss qwen score     (GPU host)
 #   bash bench/setup_envs.sh cpu   score                         (no GPU)
+#   bash bench/setup_envs.sh cu128 live                          (speech input and live loop)
 # Run `python -m bench.registry fetch ...` first: packages install from the
 # pinned upstream commits in .work/code. Needs uv, git and ffmpeg.
 set -euo pipefail
@@ -23,6 +24,8 @@ for env in "$@"; do
     qwen)  pip qwen torch==2.8.0 torchaudio==2.8.0 "qwen-tts @ file://$code/Qwen3-TTS" ;;
     mn100) pip mn100 torch==2.7.0 torchaudio==2.7.0 transformers==4.57.1 sentencepiece numpy ;;
     score) pip score torch==2.8.0 torchaudio==2.8.0 faster-whisper "transformers>=5.27.0" speechbrain requests librosa huggingface_hub pytest ;;
+    live)  pip live torch==2.8.0 torchaudio==2.8.0 faster-whisper "transformers>=5.27.0" librosa huggingface_hub \
+             "silero-vad==6.3" onnxruntime aiohttp pytest ;;
     *) echo "unknown env: $env" >&2; exit 1 ;;
   esac
   uv pip freeze -q -p ".work/envs/$env" > ".work/envs/$env.lock"

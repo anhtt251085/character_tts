@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to the character</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, CanvasText 18%, Canvas); --soft: color-mix(in srgb, CanvasText 6%, Canvas); }
+  body { font: 16px/1.5 system-ui, "Noto Sans", "Noto Sans JP", sans-serif; max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+  .note { margin: 0 0 1rem; opacity: .75; }
+  .bar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+  button, select { font: inherit; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--soft); color: inherit; }
+  #state { font-weight: 600; }
+  #chat { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .5rem; }
+  #chat li { padding: .5rem .75rem; border-radius: .75rem; max-width: 85%; overflow-wrap: anywhere; }
+  #chat .user { justify-self: end; background: var(--soft); }
+  #chat .character { border: 1px solid var(--line); }
+  #chat .cut::after { content: " (interrupted)"; opacity: .6; }
+  #error { color: #c22; }
+</style>
+<h1>Talk to the character</h1>
+<p class="note">Placeholder voice and scripted replies. Wear headphones for the most reliable interruptions. Audio is not saved.</p>
+<div class="bar">
+  <button id="toggle">Start talking</button>
+  <label>Language
+    <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option></select>
+  </label>
+  <span id="state" role="status">Off</span>
+  <span id="delay"></span>
+</div>
+<p id="error" role="alert"></p>
+<ul id="chat"></ul>
+<script type="module">
+const $ = id => document.getElementById(id);
+const STATES = { off: "Off", idle: "Listening", listening: "Hearing you", thinking: "Thinking", speaking: "Speaking" };
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(512); this.n = 0; }
+  process([[x]]) {
+    for (const v of x ?? []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, v)) * 32767;
+      if (this.n === 512) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+let live = null;
+
+const show = s => { $("state").textContent = STATES[s]; $("state").dataset.state = s; };
+function say(who, text, turn) {
+  const li = document.createElement("li");
+  li.className = who; li.textContent = text; li.dataset.turn = turn;
+  $("chat").append(li); li.scrollIntoView({ block: "nearest" });
+}
+
+const lines = (turn, who = "") => document.querySelectorAll(`#chat ${who}[data-turn="${turn}"]`);
+
+class Player {
+  constructor(ctx, rate, report) { Object.assign(this, { ctx, rate, report, turn: 0, dead: 0 }); this.reset(); }
+  reset() { this.nodes = []; this.at = 0; this.queued = 0; this.ended = false; this.done = false; }
+  push(turn, pcm) {
+    if (turn <= this.dead) return;                       // audio from an interrupted turn
+    if (turn !== this.turn) { this.reset(); this.turn = turn; }
+    const buf = this.ctx.createBuffer(1, pcm.length, this.rate);
+    buf.getChannelData(0).set(Float32Array.from(pcm, v => v / 32768));
+    const node = this.ctx.createBufferSource(), now = this.ctx.currentTime, first = !this.at;
+    node.buffer = buf; node.connect(this.ctx.destination);
+    const start = Math.max(this.at, now + (first ? 0.04 : 0));
+    node.start(start);
+    this.at = start + buf.duration; this.queued++;
+    this.nodes.push({ node, start, end: this.at });
+    node.onended = () => { this.queued--; this.check(); };
+    if (first) { this.report({ type: "started", turn }); show("speaking"); }
+  }
+  end(turn) { if (turn === this.turn) { this.ended = true; this.check(); } }
+  check() {
+    if (!this.ended || this.queued || this.done) return;
+    this.done = true; this.report({ type: "finished", turn: this.turn });
+    if (this.turn > this.dead) show("idle");
+  }
+  stop(turn) {
+    this.dead = Math.max(this.dead, turn);
+    if (this.turn !== turn) return;
+    const now = this.ctx.currentTime;
+    const played = this.nodes.reduce((s, n) => s + Math.max(0, Math.min(now, n.end) - n.start), 0);
+    this.done = true;
+    for (const { node } of this.nodes) { node.onended = null; node.stop(); }
+    this.report({ type: "stopped", turn, played_s: played });
+    this.reset(); this.done = true;
+  }
+}
+
+async function start() {
+  $("error").textContent = "";
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const mic = new AudioContext({ sampleRate: 16000 }), out = new AudioContext();
+  await mic.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.binaryType = "arraybuffer";
+  live = { stream, mic, out, ws };
+  const tell = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
+  live.tell = tell;
+  let player;
+  ws.onmessage = ({ data }) => {
+    if (data instanceof ArrayBuffer) return player.push(new DataView(data).getUint32(0, true), new Int16Array(data, 4));
+    const m = JSON.parse(data);
+    if (m.type === "ready") {
+      player = new Player(out, m.sample_rate, tell);
+      tell({ type: "lang", lang: $("lang").value });
+      const node = new AudioWorkletNode(mic, "mic");
+      node.port.onmessage = e => ws.readyState === 1 && ws.send(e.data.buffer);
+      mic.createMediaStreamSource(stream).connect(node);
+      show("idle");
+    }
+    else if (m.type === "listening") show("listening");
+    else if (m.type === "thinking") show("thinking");
+    else if (m.type === "idle") show("idle");
+    else if (m.type === "user_text") say("user", m.text, m.turn);
+    else if (m.type === "character_text") say("character", m.text, m.turn);
+    else if (m.type === "audio_end") player.end(m.turn);
+    else if (m.type === "stop") {
+      player.stop(m.turn);
+      if (m.reason === "continued") lines(m.turn).forEach(l => l.remove());   // the merged turn repeats it
+    }
+    else if (m.type === "heard") lines(m.turn, ".character").forEach((l, i) => {
+      if (i >= m.lines) l.remove(); else if (i === m.lines - 1) l.classList.add("cut");
+    });
+    else if (m.type === "delay") $("delay").textContent = `Replied ${(m.ms / 1000).toFixed(1)} s after you stopped`;
+    else if (m.type === "error") { $("error").textContent = m.message; show("idle"); }
+  };
+  ws.onclose = () => { if (live?.ws === ws) { stop(); $("error").textContent = "The connection closed. Press Start to reconnect."; } };
+  $("toggle").textContent = "Stop";
+}
+
+function stop() {
+  const l = live; live = null;
+  if (l) { l.stream.getTracks().forEach(t => t.stop()); l.mic.close(); l.out.close(); l.ws.close(); }
+  $("toggle").textContent = "Start talking"; $("delay").textContent = ""; show("off");
+}
+
+$("toggle").onclick = async () => {
+  if (live) return stop();
+  $("toggle").disabled = true;
+  try { await start(); } catch (e) {
+    stop();
+    $("error").textContent = e.name === "NotAllowedError" ? "The browser blocked the microphone. Allow it and try again." : String(e);
+  }
+  $("toggle").disabled = false;
+};
+$("lang").onchange = () => live?.tell({ type: "lang", lang: $("lang").value });
+show("off");
+</script>

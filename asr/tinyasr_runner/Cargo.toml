@@ -1,0 +1,13 @@
+[package]
+name = "tinyasr_runner"
+version = "0.1.0"
+edition = "2024"
+# Links tinyasr, so any distributed build falls under the GPL.
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+tinyasr = { path = "../../.work/tinyasr/repo" }
+
+[profile.release]
+lto = "thin"

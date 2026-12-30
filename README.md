@@ -141,7 +141,7 @@ sudo apt-get install -y espeak-ng
 ```
 
 ```bash
-.work/envs/live/bin/python -m live.server --asr whisper-turbo --device cuda
+.work/envs/live/bin/python -m live.server --asr cohere --device cuda
 ```
 
 Open http://localhost:8765 in Chrome. For a remote host, forward the port first with

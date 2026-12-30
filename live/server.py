@@ -1,6 +1,6 @@
 """Talk to the character in a browser.
 
-    python -m live.server --asr whisper-turbo --device cuda
+    python -m live.server --asr cohere --device cuda
 
 Then open http://localhost:8765. Browsers allow the microphone only on localhost or
 HTTPS, so reach a remote GPU host with `ssh -L 8765:localhost:8765 HOST`.
@@ -96,7 +96,7 @@ def make_app(engine, brain, voice, log_path, vad=make_vad):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--asr", choices=list(ENGINES), default="whisper-turbo")
+    ap.add_argument("--asr", choices=list(ENGINES), default="cohere")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)

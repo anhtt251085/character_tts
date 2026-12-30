@@ -1,0 +1,62 @@
+# Speech input and live loop: findings, 2026-12-30
+
+## Use Cohere Transcribe 2 for speech input, on a GPU
+
+Forty clean FLEURS test sentences per language, real speakers, one attempt each. Error
+counts syllables for VI, words for EN and characters for JA. Full table with
+intervals: [reports/asr.md](../reports/asr.md).
+
+| Engine | VI | EN | JA | Invents words when nobody speaks | License |
+|---|---|---|---|---|---|
+| Cohere Transcribe 2 | **3.5%** | **2.0%** | **1.6%** | 0 of 12 clips | Apache 2.0 |
+| TinyASR | 5.5% | 7.5% | 6.7% | 0 of 12 | GPL-3.0 |
+| Whisper large-v3 | 8.2% | 2.9% | 3.9% | 12 of 12 | See model card |
+| Whisper large-v3-turbo | 9.2% | 3.0% | 3.4% | 12 of 12 | See model card |
+
+- With other people talking 10 dB below the speaker, Cohere stayed at 3.9%, 2.2% and
+  1.5%. TinyASR's English error doubled to 14.5%. Large-v3 was not run in this condition.
+- On silence and hiss, Whisper wrote lines such as "Hãy subscribe cho kênh La La School"
+  and "ご視聴ありがとうございました". Never give it audio without a speech detector first.
+  TinyASR has its own detector; Whisper was run without one.
+- TinyASR is the fallback for on-device use, if counsel accepts the GPL.
+
+**Limits.** FLEURS is public read speech, and any of these models may have trained on
+it. Sentences containing digits were left out. Conversational, accented, very short and
+phone-quality speech is untested. The P-DEV free-talk recordings would cover part of that.
+
+## Live loop
+
+Tested in Chromium with recorded human speech as the microphone, in all three
+languages. The character answered, stopped when interrupted, forgot what the user had
+not heard, and merged a sentence that continued after a pause. Not tested: a real
+microphone with loudspeakers, where the character may hear and interrupt itself.
+
+Time from the end of speech to the start of the reply, on a 4-core CPU:
+
+| Speech input | Reply starts after | Of which waiting for silence |
+|---|---|---|
+| TinyASR | 0.7 to 0.9 s | 0.6 s |
+| Cohere Transcribe 2 | 4.0 to 4.8 s, and 7.8 s for a merged turn | 0.6 s |
+
+Scripted replies and the placeholder voice add almost nothing, so a real LLM and TTS
+model will add their own delay. GPU speed has not been measured.
+
+**The 0.6 s wait is a trade-off.** The loop's detector cut these clean clips into more
+than one turn. Some hold two sentences, so not every cut is a mistake:
+
+| Wait | VI | EN | JA |
+|---|---|---|---|
+| 0.4 s | 30 of 40 | 6 of 40 | 14 of 40 |
+| 0.6 s (current) | 21 of 40 | 1 of 40 | 3 of 40 |
+| 0.8 s | 13 of 40 | 1 of 40 | 2 of 40 |
+| 1.0 s | 8 of 40 | 0 of 40 | 2 of 40 |
+
+If the user carries on before the reply starts, the loop joins the parts. A faster
+reply leaves less time for that. Tune the wait on real conversation. If Vietnamese
+still gets cut off, add a model that judges whether the sentence is finished.
+
+## Before real users
+
+- The page has no login, and one recogniser serves everyone in turn. It is a local demo.
+- Replace the scripted brain and placeholder voice.
+- Repeat the delay measurements on the target GPU with all models loaded together.

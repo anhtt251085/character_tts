@@ -24,6 +24,7 @@ from bench.metrics.text import edit_distance, normalize
 from .engines import ENGINES, SR, load
 
 LOCALES = {"vi": "vi_vn", "en": "en_us", "ja": "ja_jp"}
+CONDITIONS = ["clean", "babble", "no_speech"]
 BABBLE_SNR_DB = 10
 
 
@@ -78,12 +79,12 @@ def data(fleurs, out, per_lang, seed=0):
     print(len(rows), "clips ->", out)
 
 
-def run(name, clips, out, device):
-    rows, base = read_jsonl(clips), clips.parent
+def run(name, clips, out, device, conditions):
+    rows, base = [r for r in read_jsonl(clips) if r["condition"] in conditions], clips.parent
     t = time.perf_counter()
     engine = load(name, device)
     print(f"{name}: loaded in {time.perf_counter() - t:.0f}s", flush=True)
-    for row in rows:
+    for i, row in enumerate(rows, 1):
         wav = read_wav(base / row["path"])
         t = time.perf_counter()
         try:
@@ -92,6 +93,8 @@ def run(name, clips, out, device):
             row["hyp"], row["status"], row["error"] = "", "error", repr(e)
         row["wall_s"] = round(time.perf_counter() - t, 3)
         row.update(engine=name, version=engine.version, device=device)
+        if i % 20 == 0:
+            print(f"{name}: {i}/{len(rows)}", flush=True)
     write_jsonl(out / f"{name}.jsonl", rows)
     print(name, "done", flush=True)
 
@@ -116,7 +119,13 @@ def report(runs):
     lines = ["| Engine | Lang | Clips | Clean error (95% CI) | Clean CER | Babble error (95% CI) | Words invented on no speech |",
              "|---|---|---|---|---|---|---|"]
     speed, failures = [], []
-    pct = lambda e: f"{100 * e[0]:.1f}% [{100 * e[1]:.1f}, {100 * e[2]:.1f}]"
+
+    def pct(rows, unit, interval=True):
+        if not rows:
+            return "not run"
+        mean, lo, hi = (100 * v for v in corpus_error(rows, unit))
+        return f"{mean:.1f}%" + (f" [{lo:.1f}, {hi:.1f}]" if interval else "")
+
     for path in sorted(Path(runs).glob("*.jsonl")):
         rows = read_jsonl(path)
         groups = defaultdict(list)
@@ -128,8 +137,8 @@ def report(runs):
             clean, unit = groups[lang, "clean"], "char" if lang == "ja" else "word"
             quiet = groups[lang, "no_speech"]
             invented = sum(bool(normalize(r["hyp"], lang)) for r in quiet)
-            lines.append(f"| {rows[0]['engine']} | {lang} | {len(clean)} | {pct(corpus_error(clean, unit))} "
-                         f"| {100 * corpus_error(clean, 'char')[0]:.1f}% | {pct(corpus_error(groups[lang, 'babble'], unit))} "
+            lines.append(f"| {rows[0]['engine']} | {lang} | {len(clean)} | {pct(clean, unit)} "
+                         f"| {pct(clean, 'char', False)} | {pct(groups[lang, 'babble'], unit)} "
                          f"| {invented}/{len(quiet)} |")
         speech = [r for r in rows if r["condition"] != "no_speech"]
         speed.append(f"| {rows[0]['engine']} | {rows[0]['device']} "
@@ -151,6 +160,7 @@ def main():
     r.add_argument("--clips", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--device", default="cuda")
+    r.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=CONDITIONS)
     p = sub.add_parser("report")
     p.add_argument("runs", type=Path)
     p.add_argument("--out", type=Path)
@@ -159,7 +169,7 @@ def main():
         data(a.fleurs, a.out, a.per_lang)
     elif a.cmd == "run":
         for name in a.engines:
-            run(name, a.clips, a.out, a.device)
+            run(name, a.clips, a.out, a.device, a.conditions)
     else:
         text = report(a.runs)
         if a.out:

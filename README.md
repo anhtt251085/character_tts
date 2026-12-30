@@ -1,4 +1,10 @@
-# TLA character TTS: base-model evaluation
+# TLA character voice
+
+Three parts: the [TTS model evaluation](#run-s0-on-the-gpu-host) (on hold), a
+[speech-input comparison](#speech-input-asr), and a
+[live conversation loop](#talk-to-the-character-live-loop).
+
+## TTS evaluation
 
 Harness for the TLA TTS Base Model Evaluation Spec v0.1. It covers stages S0
 (admission) and S1 (native dev benchmark). S2 to S4 are not built yet; the spec
@@ -95,7 +101,68 @@ Then collect blind ratings from native listeners:
 Send raters the `private/listen/vi` folder only. The `vi.key.json` file beside
 it reveals the models. Join the CSVs they return with `bench.listen summarise`.
 
-## Rules the code enforces
+## Speech input (ASR)
+
+Compares recognisers on real human speech from the public FLEURS test set (CC BY 4.0),
+clean and with other people talking, plus clips with no speech at all. Results:
+[reports/asr.md](reports/asr.md).
+
+```bash
+bash bench/setup_envs.sh cu128 live
+```
+
+Download `test.tsv` and `audio/test.tar.gz` for `vi_vn`, `en_us` and `ja_jp` from
+[google/fleurs](https://huggingface.co/datasets/google/fleurs) into `.work/fleurs/<locale>/`
+and unpack the archives there. Then:
+
+```bash
+.work/envs/live/bin/python -m asr.bench data --fleurs .work/fleurs --out private/asr/clips.jsonl
+```
+
+```bash
+.work/envs/live/bin/python -m asr.bench run whisper-turbo whisper-large-v3 cohere --clips private/asr/clips.jsonl --out private/asr/runs
+```
+
+```bash
+.work/envs/live/bin/python -m asr.bench report private/asr/runs --out reports/asr.md
+```
+
+TinyASR is optional: run `bash asr/setup_tinyasr.sh` (needs `cargo`), then add `tinyasr`
+to the list. It is GPL-3.0, so keep it to internal tests until counsel clears it.
+
+## Talk to the character (live loop)
+
+A browser page where you speak and the character answers. It handles turn-taking and
+interruptions. The voice (`espeak-ng`) and the replies are placeholders: it repeats what
+it heard and understands nothing.
+
+```bash
+sudo apt-get install -y espeak-ng
+```
+
+```bash
+.work/envs/live/bin/python -m live.server --asr whisper-turbo --device cuda
+```
+
+Open http://localhost:8765 in Chrome. For a remote host, forward the port first with
+`ssh -L 8765:localhost:8765 HOST`, because browsers allow the microphone only on
+localhost or HTTPS. There is no login, so do not expose the port to a network.
+
+| To change | Edit |
+|---|---|
+| The voice | `live/voice.py`: a class with `sample_rate` and `speak(text, lang)` |
+| The character's brain | `live/brain.py`: a class with `reply(history, lang)` |
+| How long it waits, how easily it is interrupted | `TurnConfig` in `live/turns.py` |
+
+Delays go to `private/live/turns.jsonl`, in milliseconds after the user stops talking.
+Audio and words are not saved.
+
+## Recording and review
+
+Draft consent form, recording guide, scripts and reviewer guide:
+[docs/recording](docs/recording/README.md).
+
+## TTS benchmark rules the code enforces
 
 - Every scheduled case gives one row, failures included, from one attempt. Library
   retries are turned off in `bench/configs/settings.yaml`.

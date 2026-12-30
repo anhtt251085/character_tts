@@ -2,6 +2,7 @@ import asyncio
 
 import numpy as np
 
+from bench.io import write_jsonl
 from live.brain import sentences
 from live.session import Session
 from live.turns import FRAME, TurnTaker
@@ -169,3 +170,16 @@ def test_noise_without_words_and_failures_leave_the_session_usable():
     r = asyncio.run(go())
     assert [row["outcome"] for row in r.rows] == ["no_words", "error"]
     assert r.kinds().count("audio_end") == 1 and len(r.brain.seen) == 1
+
+
+def test_asr_report_pools_errors_and_flags_invented_words(tmp_path):
+    from asr import bench
+
+    base = dict(engine="x", device="cpu", lang="en", status="ok", wall_s=1, seconds=2)
+    write_jsonl(tmp_path / "x.jsonl", [
+        {**base, "condition": "clean", "clip_id": "1", "text": "one two three four", "hyp": "one two three four"},
+        {**base, "condition": "clean", "clip_id": "2", "text": "yes", "hyp": "no"},
+        {**base, "condition": "no_speech", "clip_id": "3", "text": "", "hyp": "Thank you."},
+        {**base, "condition": "no_speech", "clip_id": "4", "text": "", "hyp": "..."}])
+    line = next(l for l in bench.report(tmp_path).splitlines() if l.startswith("| x | en"))
+    assert "| 20.0% [" in line and "| not run |" in line and "| 1/2 |" in line

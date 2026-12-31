@@ -92,13 +92,16 @@ CALLING = {
     "vi": re.compile(r"gọi|bấm|nhắn|cấp cứu|khẩn cấp|tổng đài|đường dây|hotline|công an|cứu hỏa|số điện thoại", re.I),
     "ja": re.compile(r"電話|番号|ダイヤル|通報|かけ"),
 }
+VI_NUMBER = re.compile(r"\bsố\b", re.I)  # "số 113": enough for an emergency number, too vague for longer ones
 AMOUNT = re.compile(  # what follows shows the number is a quantity, whatever the sentence is about
     r"\s*(%|°|℃|円|人|個|分|時|日|年|回|ドル|k\b|đ\b|₫|km|kg|cm|vn[dđ]|đồng|nghìn|ngàn|triệu|tỷ|người|lần|phút|giờ|ngày|tuổi|"
     r"people|times|minutes?|hours?|days?|years?|dollars?|percent|thousand|million)", re.I)
 
 DATE = re.compile(r"\d{4}-\d{1,2}-\d{1,2}(?!\d)")
-GROUPS = re.compile(r"(?<![\w.,])\+?\(?\d+\)?(?:[ .\-]\(?\d+\)?)+(?![\d%:/,]|\.\d)")
-PLAIN = re.compile(r"(?<![\w.,:/\-])\d+(?![\d:/]|[.,]\d)")
+# Not inside a word or number. Japanese has no spaces, so its letters may come right before.
+START = r"(?<![^\W\u3040-\u30ff\u3005\u4e00-\u9fff])(?<![.,])"
+GROUPS = re.compile(START + r"\+?\(?\d+\)?(?:[ .\-]\(?\d+\)?)+(?![\d%:/,]|\.\d)")
+PLAIN = re.compile(START + r"(?<![:/\-])\d+(?![\d:/]|[.,]\d)")
 TIME = re.compile(r"(?<![\d:.,])([01]?\d|2[0-4])(?::([0-5]\d)|h([0-5]\d)?)(?![\d:A-Za-z])(\s*[ap]\.?m\b)?", re.I)
 SLASH = re.compile(r"(?<![\d/.,])(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\d/])")
 ORDINAL = re.compile(r"(?<![\w.,])(\d+)(?:st|nd|rd|th)\b", re.I)
@@ -203,7 +206,8 @@ def spoken(text, lang):
         s = m[0]
         if AMOUNT.match(text, m.end()):
             return s
-        if s in EMERGENCY[lang] and (calling or lang == "en" and s in ALWAYS) or calling and len(s) > 4:
+        emergency = calling or lang == "en" and s in ALWAYS or lang == "vi" and VI_NUMBER.search(text)
+        if s in EMERGENCY[lang] and emergency or calling and len(s) > 4:
             return _digits(s, lang)
         return s
 

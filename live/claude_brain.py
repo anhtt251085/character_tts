@@ -43,6 +43,9 @@ class ClaudeBrain:
 
     async def reply(self, history, lang):
         start, first, final = time.monotonic(), None, None
+        # If a safety filter misfires, another Claude model answers. Haiku has no such fallback.
+        fallback = {} if "haiku" in self.model else {
+            "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         try:
             async with self.client.beta.messages.stream(
                 model=self.model,
@@ -55,8 +58,7 @@ class ClaudeBrain:
                 }],
                 messages=to_messages(history),
                 cache_control={"type": "ephemeral"},  # this conversation so far
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",  # another Claude model answers if a safety filter misfires
+                **fallback,
             ) as stream:
                 async for text in stream.text_stream:
                     if first is None:

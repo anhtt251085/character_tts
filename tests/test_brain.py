@@ -8,7 +8,7 @@ anthropic = pytest.importorskip("anthropic")  # in the live environment only
 from aiohttp import web
 
 from bench.io import read_jsonl
-from live.brain_check import CASES, problems
+from live.brain_check import CASES, check, problems
 from live.claude_brain import DECLINED, BrainError, ClaudeBrain, to_messages
 
 
@@ -75,6 +75,19 @@ def test_reply_streams_and_logs_cost_without_words():
         assert "server-side-fallback-2026-07-01" in headers["anthropic-beta"]
         assert "Speak Vietnamese" in body["system"][0]["text"] and body["system"][0]["cache_control"] and body["messages"] == [{"role": "user", "content": "Hello"}]
         assert rows[0]["cache_read"] == 700 and rows[0]["model"] == "served" and "Hi" not in str(rows)
+
+    with_api(test)
+
+
+def test_haiku_is_asked_without_a_fallback_and_the_check_records_timings():
+    async def test(brain, seen, rows):
+        brain.model = "claude-haiku-5-5"
+        report, raw = await check(brain, [{"id": "x", "lang": "en", "user": ["Hi", "And?"], "look_for": "y"}])
+        for _, body in seen["requests"]:
+            assert "fallbacks" not in body
+        assert len(seen["requests"][1][1]["messages"]) == 3
+        assert [r["text"] for r in raw] == ["Hi. How are you?"] * 2 and raw[0]["first_sentence_ms"] is not None
+        assert "2 replies" in report
 
     with_api(test)
 

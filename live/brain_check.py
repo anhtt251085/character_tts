@@ -8,14 +8,16 @@ character is any good is for native speakers to judge.
 """
 import argparse
 import asyncio
+import json
 import re
+import time
 from pathlib import Path
 
 import numpy as np
 
 from bench.io import read_jsonl
 
-from .brain import BrainError
+from .brain import BrainError, sentences
 from .claude_brain import MODEL, ClaudeBrain
 
 CASES = Path(__file__).with_name("brain_cases.jsonl")
@@ -39,14 +41,29 @@ def problems(text, lang, long_ok=False):
     return found
 
 
+async def answer(brain, history, lang):
+    """The whole reply, and when its first sentence was ready for the voice (ms)."""
+    pieces, start, ready = [], time.monotonic(), None
+
+    async def tee():
+        async for p in brain.reply(history, lang):
+            pieces.append(p)
+            yield p
+
+    async for _ in sentences(tee()):
+        ready = ready or round(1000 * (time.monotonic() - start))
+    return "".join(pieces).strip(), ready
+
+
 async def check(brain, cases):
-    out, waits = [], []
+    out, waits, raw = [], [], []
     brain.log = lambda row: waits.append(row)
     for c in cases:
         history, lines, bad = [dict(h) for h in c.get("history", [])], [], []
         for said in c["user"]:
             history.append({"role": "user", "text": said})
-            text = "".join([p async for p in brain.reply(history, c["lang"])]).strip()
+            text, ready = await answer(brain, history, c["lang"])
+            raw.append({"id": c["id"], "said": said, "text": text, "first_sentence_ms": ready, **waits[-1]})
             history.append({"role": "assistant", "text": text})
             bad += problems(text, c["lang"], c.get("long_ok"))
             lines += [f"> {said}", "", text, ""]
@@ -55,11 +72,13 @@ async def check(brain, cases):
         print(c["id"], "; ".join(bad) or "fine", flush=True)
     first = [w["first_text_ms"] for w in waits if w["first_text_ms"] is not None]
     total = {k: sum(w.get(k) or 0 for w in waits) for k in ("in", "cache_read", "cache_write", "out")}
+    ready = [r["first_sentence_ms"] for r in raw if r["first_sentence_ms"] is not None]
     head = [f"# Brain check: {brain.model}", "",
             f"{len(waits)} replies. First words after {np.median(first):.0f} ms (median), "
-            f"{np.percentile(first, 95):.0f} ms (95th percentile). Tokens: {total}.", ""]
+            f"{np.percentile(first, 95):.0f} ms (95th percentile). First sentence after {np.median(ready):.0f} ms (median), "
+            f"{np.percentile(ready, 95):.0f} ms (95th percentile). Tokens: {total}.", ""]
     print(head[2])
-    return "\n".join(head + out)
+    return "\n".join(head + out), raw
 
 
 def main():
@@ -68,11 +87,13 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("private/live/brain_check.md"))
     a = ap.parse_args()
     try:
-        text = asyncio.run(check(ClaudeBrain(a.model), read_jsonl(CASES)))
+        text, raw = asyncio.run(check(ClaudeBrain(a.model), read_jsonl(CASES)))
     except BrainError as e:
         raise SystemExit(f"Stopped: {e}")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(text, encoding="utf-8")
+    a.out.with_suffix(".jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in raw), encoding="utf-8")
     print("wrote", a.out)
 
 

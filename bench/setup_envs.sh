@@ -18,7 +18,7 @@ for env in "$@"; do
   uv venv -q -p 3.12 ".work/envs/$env"
   case $env in
     vcp2)  pip vcp2 torch==2.8.0 torchaudio==2.8.0 "voxcpm @ file://$code/VoxCPM" ;;
-    vnt3)  pip vnt3 torch==2.8.0 torchaudio==2.8.0 transformers==4.57.6 "vieneu @ file://$code/VieNeu-TTS" ;;
+    vnt3)  pip vnt3 torch==2.8.0 torchaudio==2.8.0 transformers==4.57.6 "numba>=0.61" "vieneu @ file://$code/VieNeu-TTS" ;;
     moss)  pip moss torch==2.9.1 torchaudio==2.9.1 torchcodec==0.8.1 transformers==5.0.0 accelerate \
              safetensors==0.6.2 numpy==2.1.0 einops==0.8.1 scipy==1.16.2 librosa==0.11.0 tiktoken==0.12.0 orjson==3.11.4 ;;
     qwen)  pip qwen torch==2.8.0 torchaudio==2.8.0 "qwen-tts @ file://$code/Qwen3-TTS" ;;

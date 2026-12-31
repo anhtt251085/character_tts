@@ -66,8 +66,8 @@ class VoiceError(RuntimeError):
 class ModelVoice:
     """A streaming TTS model, run by live/voice_worker.py in the model's own environment.
 
-    `ref` is a recording of the voice to copy. One voice serves all three languages, so
-    the character stays the same person. The model makes one sentence at a time.
+    `ref` is a recording of the voice to copy. It serves all three languages, unless one
+    has its own recording beside it: mai.vi.wav gives Vietnamese a native accent. The model makes one sentence at a time.
     """
 
     def __init__(self, model, ref, device="cuda", command=None):

@@ -149,3 +149,23 @@ recording is used for all three languages. This is a trial, not a choice of mode
   is used in the tests).
 - **Memory:** Cohere and VoxCPM2 together ran out of memory on this 15 GB machine. Whether
   both fit on one 24 GB GPU has not been measured.
+
+## A southern, more elegant Vietnamese voice, 2026-12-31
+
+The first Vietnamese sample copied an English recording. A language can now have its own
+recording (`mai.vi.wav`), and the persona and number reader use light southern wording
+("ngàn" for "nghìn"). The new persona line has not been run against the Claude API.
+
+- **Accent check:** "d/gi" is a "y" sound in the south and a buzzing "z" in the north, so we
+  measured the energy above 4 kHz at the start of those words. VieNeu's two northern
+  presets scored 0.61 and 0.71. Its southern women scored 0.02 (Thục Đoan, Thùy Dung), 0.05
+  (Mỹ Duyên) and 0.46 (Kim Thanh, so dropped). All VoxCPM2 voices scored 0.00-0.01, even one
+  asked to sound northern: it seems to default to this southern feature. One sentence and
+  one feature only; southern listeners must judge the accent.
+- **VieNeu v3 Turbo is a serious option for Vietnamese:** 0.7-0.8 s of work per second of
+  speech on two CPU threads, against 8-10 s for VoxCPM2 on four. It would need a
+  second model for Japanese. Its publisher says the preset speakers consented to
+  commercial synthetic speech; counsel has not checked that.
+- **Cost: Mai is no longer one person.** The new Vietnamese voice scored -0.06 in speaker
+  similarity to English Mai, against 0.48-0.58 before. Either every language copies one
+  Vietnamese recording, and may pick up its accent, or the character has one voice per language.

@@ -17,12 +17,12 @@ CASES = {
     },
     "vi": {
         "Gọi 115 ngay nhé.": "Gọi một một năm ngay nhé.",
-        "115 người trả 115.000 đồng": "một trăm mười lăm người trả một trăm mười lăm nghìn đồng",
+        "115 người trả 115.000 đồng": "một trăm mười lăm người trả một trăm mười lăm ngàn đồng",
         "Số 113 hoặc 114 nhé.": "Số một một ba hoặc một một bốn nhé.",
-        "Số tiền là 35000, cho 115 người.": "Số tiền là ba mươi lăm nghìn, cho một trăm mười lăm người.",
+        "Số tiền là 35000, cho 115 người.": "Số tiền là ba mươi lăm ngàn, cho một trăm mười lăm người.",
         "Gọi 0912 345 678.": "Gọi không chín một hai, ba bốn năm, sáu bảy tám.",
-        "Gọi món 35000 đồng": "Gọi món ba mươi lăm nghìn đồng",
-        "21, 25, 101, 1005": "hai mươi mốt, hai mươi lăm, một trăm lẻ một, một nghìn không trăm lẻ năm",
+        "Gọi món 35000 đồng": "Gọi món ba mươi lăm ngàn đồng",
+        "21, 25, 101, 1005": "hai mươi mốt, hai mươi lăm, một trăm lẻ một, một ngàn không trăm lẻ năm",
         "Thứ 4, 7h30, ngày 30/4, 2,5 kg": "Thứ tư, bảy giờ ba mươi, ngày ba mươi tháng tư, hai phẩy năm ki lô gam",
     },
     "ja": {

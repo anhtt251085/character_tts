@@ -49,7 +49,7 @@ def _vi(n, full=False):
     if n >= 10**9:
         return f"{_vi(n // 10**9)} tỷ" + (f" {_vi(n % 10**9, True)}" if n % 10**9 else "")
     out = []
-    for size, name in ((10**6, " triệu"), (1000, " nghìn"), (1, "")):
+    for size, name in ((10**6, " triệu"), (1000, " ngàn"), (1, "")):
         if part := n // size % 1000:
             out.append(_vi_group(part, full or bool(out)) + name)
     return " ".join(out)
@@ -78,7 +78,7 @@ UNITS = {  # written after a number
     "en": {"km": " kilometers", "kg": " kilograms", "cm": " centimeters", "°C": " degrees Celsius",
            "°F": " degrees Fahrenheit", "°": " degrees", "k": " thousand"},
     "vi": {"km": " ki lô mét", "kg": " ki lô gam", "cm": " xen ti mét", "°C": " độ C", "°F": " độ F", "°": " độ",
-           "k": " nghìn", "vnđ": " đồng", "vnd": " đồng", "đ": " đồng", "₫": " đồng"},
+           "k": " ngàn", "vnđ": " đồng", "vnd": " đồng", "đ": " đồng", "₫": " đồng"},
     "ja": {"km": "キロメートル", "kg": "キログラム", "cm": "センチメートル", "℃": "度", "°C": "度", "°F": "度", "°": "度"},
 }
 MONEY = {"en": {"$": ("dollar", "dollars"), "£": ("pound", "pounds"), "€": ("euro", "euros"), "¥": ("yen", "yen")},

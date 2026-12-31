@@ -12,6 +12,7 @@ import queue
 import struct
 import sys
 import threading
+from pathlib import Path
 
 import numpy as np
 
@@ -23,7 +24,13 @@ from bench.registry import paths
 HEAD = struct.Struct("<cII")
 
 
-def serve(adapter, ref, lines, send):
+def references(path, langs=("vi", "en", "ja")):
+    """mai.wav speaks every language, except those with a recording of their own, like mai.vi.wav."""
+    own = {lang: path.with_name(f"{path.stem}.{lang}{path.suffix}") for lang in langs}
+    return {lang: str(p if p.exists() else path) for lang, p in own.items()}
+
+
+def serve(adapter, refs, lines, send):
     """Read requests on a thread, so a cancel is seen while audio is being made."""
     todo, cancelled = queue.Queue(), set()
 
@@ -42,7 +49,7 @@ def serve(adapter, ref, lines, send):
         try:
             if n not in cancelled:
                 # No transcript of the reference: the voice must also speak other languages.
-                audio = adapter.stream(Request(msg["text"], msg["lang"], seed=7, use_ref_text=False), ref)
+                audio = adapter.stream(Request(msg["text"], msg["lang"], seed=7, use_ref_text=False), refs[msg["lang"]])
                 try:
                     for chunk in audio:
                         if n in cancelled:
@@ -61,7 +68,7 @@ def serve(adapter, ref, lines, send):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
-    ap.add_argument("--ref", required=True)
+    ap.add_argument("--ref", type=Path, required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--work", default=".work")
     a = ap.parse_args()
@@ -75,11 +82,12 @@ def main():
     name = load_config("candidates")[a.model]["adapter"]
     adapter = get_adapter(name)(settings=load_config("settings")[name], device=a.device, **paths(a.model, a.work))
     adapter.load()
-    ref = adapter.prepare_reference(Reference(a.ref))
-    for _ in adapter.stream(Request("Hello.", "en", seed=7, use_ref_text=False), ref):
+    ready = {p: adapter.prepare_reference(Reference(p)) for p in set(references(a.ref).values())}
+    refs = {lang: ready[p] for lang, p in references(a.ref).items()}
+    for _ in adapter.stream(Request("Hello.", "en", seed=7, use_ref_text=False), refs["en"]):
         pass  # warm up, so the first real reply is not the slow one
     send(b"R", 0, json.dumps({"sample_rate": adapter.sample_rate}).encode())
-    serve(adapter, ref, sys.stdin, send)
+    serve(adapter, refs, sys.stdin, send)
 
 
 if __name__ == "__main__":

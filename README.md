@@ -173,6 +173,14 @@ bash bench/setup_envs.sh cu128 vcp2
 ```
 
 `python -m live.voice_samples` makes sample recordings and prints how fast the voice is.
+
+A voice copies the accent of its recording, so a language can have its own. This asks for a
+southern Vietnamese one, in `private/voice/mai.vi.wav` (the speaker may then differ by language):
+
+```bash
+.work/envs/vcp2/bin/python -m live.make_voice --lang vi --seed 7 --out private/voice/mai.vi.wav --voice "An elegant young woman from Saigon, soft Southern Vietnamese accent, graceful, gentle and unhurried"
+```
+
 VCP2 is used here to try the app; the voice model has not been chosen.
 
 To run without a key, add `--brain scripted`: the character then only repeats what it hears.

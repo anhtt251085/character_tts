@@ -1,4 +1,4 @@
-"""Let a voice read lines the character really says, exactly as the live loop would.
+"""Let a voice read lines in the character's style, exactly as the live loop would.
 
     .work/envs/live/bin/python -m live.voice_samples --voice VCP2 --out private/voice/samples
 """
@@ -13,9 +13,9 @@ from .spoken import spoken
 from .voice import ModelVoice
 
 LINES = {
-    "vi": {"greeting": "Chào bạn, mình là Mai nè. Rất vui được trò chuyện với bạn!",
-           "sad": "Ôi, mình tiếc quá. Cố gắng bao nhiêu mà kết quả lại như vậy thì buồn là phải rồi.",
-           "numbers": "Tổng cộng là 65.000 đồng. Còn số cấp cứu là 115 nhé."},
+    "vi": {"greeting": "Dạ, chào bạn. Mình là Mai, rất vui được trò chuyện cùng bạn.",
+           "sad": "Ôi, mình tiếc quá. Bạn đã cố gắng nhiều như vậy, buồn là phải rồi. Có mình ở đây nghe bạn nè.",
+           "numbers": "Tổng cộng là 65.000 đồng. Còn số cấp cứu là 115 nghen."},
     "en": {"greeting": "Hi there! I'm Mai. What's been happening with you today?",
            "sad": "Oh no, I'm really sorry. That's a rotten feeling, especially on the same day.",
            "numbers": "That's $65.50 in total. And the emergency number is 911."},
@@ -31,14 +31,15 @@ async def main():
     ap.add_argument("--voice-ref", type=Path, default=Path("private/voice/mai.wav"))
     ap.add_argument("--voice-device", default="cuda")
     ap.add_argument("--out", type=Path, default=Path("private/voice/samples"))
+    ap.add_argument("--lang", nargs="+", choices=list(LINES), default=list(LINES))
     a = ap.parse_args()
     import soundfile as sf
 
     voice = ModelVoice(a.voice, a.voice_ref, a.voice_device)
     a.out.mkdir(parents=True, exist_ok=True)
     try:
-        for lang, lines in LINES.items():
-            for name, text in lines.items():
+        for lang in a.lang:
+            for name, text in LINES[lang].items():
                 start, first, pcm = time.monotonic(), None, b""
                 async for chunk in voice.speak(spoken(text, lang), lang):
                     first = first or time.monotonic() - start

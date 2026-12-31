@@ -6,6 +6,7 @@ import textwrap
 import pytest
 
 from live.voice import ModelVoice, VoiceError
+from live.voice_worker import references
 
 WORKER = textwrap.dedent("""
     import json, os, sys, time
@@ -22,7 +23,7 @@ WORKER = textwrap.dedent("""
                 time.sleep(0.01)
                 yield np.full((100, 2), 0.5, np.float32)
     send(b"R", 0, json.dumps({"sample_rate": 48000}).encode())
-    serve(Fake(), None, sys.stdin, send)
+    serve(Fake(), {"en": None}, sys.stdin, send)
 """)
 
 
@@ -70,3 +71,9 @@ def test_failures_are_reported_and_a_dead_worker_does_not_hang():
                 await collect(v, "die")
 
     with_voice(test)
+
+
+def test_a_language_can_have_its_own_recording(tmp_path):
+    main, vi = tmp_path / "mai.wav", tmp_path / "mai.vi.wav"
+    vi.touch()
+    assert references(main) == {"vi": str(vi), "en": str(main), "ja": str(main)}

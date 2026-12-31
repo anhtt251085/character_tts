@@ -81,7 +81,7 @@ country, and name no crisis line.
 The same 30 conversations once on each model, at the same time, at low effort. "First
 sentence" is when the voice could start.
 
-| | Opus 5.6 (default) | Sonnet 5.6 | Haiku 5.5 |
+| | Opus 5.6 | Sonnet 5.6 (default) | Haiku 5.5 |
 |---|---|---|---|
 | First sentence, median | 1.34 s | 0.95 s | 0.68 s |
 | First sentence, 95th percentile | 2.26 s | 1.45 s | 1.76 s |
@@ -98,8 +98,8 @@ Problems found by reading (one reader, who knew which model was which; not a nat
   without mentioning vaccination. The English memory reply omits the dog's name.
 
 Caching the persona cut the Opus cost from about $0.19 to $0.10, but not its delay (first
-words 1.20 s before, 1.21 s after). The default stays Opus until native speakers compare
-the replies blind.
+words 1.20 s before, 1.21 s after). The default was then switched to Sonnet, before
+native speakers had compared the replies.
 
 The persona was then changed to keep crisis replies to four short sentences and to open with
 the caution on allergies. One rerun of those six conversations on Opus and Sonnet followed both
@@ -116,8 +116,8 @@ it is now.
 
 `live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
 
-The default model needs 30-day data retention at Anthropic. Counsel should confirm that
-this, and sending users' words to a US provider, fits the launch markets' privacy law.
+Sonnet 5.6 does not require 30-day data retention at Anthropic; Opus 5.6 does. The account's
+actual retention setting has not been checked. Counsel should confirm that this, and sending users' words to a US provider, fits the launch markets' privacy law.
 
 ## Before real users
 

@@ -13,7 +13,7 @@ import anthropic
 
 from .brain import BrainError
 
-MODEL = "claude-opus-5-6"
+MODEL = "claude-sonnet-5-6"
 PERSONA = Path(__file__).with_name("persona.md")
 LANGUAGE = {"vi": "Vietnamese", "en": "English", "ja": "Japanese"}
 DECLINED = {"vi": "Chuyện này mình không nói được. Mình nói chuyện khác nhé?",

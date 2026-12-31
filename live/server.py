@@ -21,7 +21,7 @@ from .brain import ScriptedBrain
 from .claude_brain import MODEL, ClaudeBrain
 from .session import Session
 from .turns import SR
-from .voice import EspeakVoice
+from .voice import EspeakVoice, ModelVoice, VoiceError
 
 HERE = Path(__file__).parent
 
@@ -105,6 +105,9 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--brain", choices=["claude", "scripted"], default="claude")
     ap.add_argument("--model", default=MODEL, help="Claude model; only with --brain claude")
+    ap.add_argument("--voice", default="espeak", help="espeak (robotic placeholder) or a model such as VCP2 (VoxCPM2)")
+    ap.add_argument("--voice-ref", type=Path, default=Path("private/voice/mai.wav"), help="recording of the voice to copy")
+    ap.add_argument("--voice-device", default="cuda")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--log", type=Path, default=Path("private/live/turns.jsonl"))
@@ -112,8 +115,15 @@ def main():
     make_vad()  # the first load is slow; do it before anyone connects
     log = make_log(a.log)
     brain = ClaudeBrain(a.model, log=log) if a.brain == "claude" else ScriptedBrain()
-    app = make_app(load(a.asr, a.device), brain, EspeakVoice(), log)
-    web.run_app(app, host=a.host, port=a.port)
+    try:
+        voice = EspeakVoice() if a.voice == "espeak" else ModelVoice(a.voice, a.voice_ref, a.voice_device)
+    except VoiceError as e:
+        raise SystemExit(str(e))
+    try:
+        web.run_app(make_app(load(a.asr, a.device), brain, voice, log), host=a.host, port=a.port)
+    finally:
+        if isinstance(voice, ModelVoice):
+            voice.close()
 
 
 if __name__ == "__main__":

@@ -122,5 +122,30 @@ actual retention setting has not been checked. Counsel should confirm that this,
 ## Before real users
 
 - The page has no login, and one recogniser serves everyone in turn. It is a local demo.
-- Replace the placeholder voice, and approve the persona.
+- Choose the voice model (VoxCPM2 is only connected so far), and approve the persona.
 - Repeat the delay measurements on the target GPU with all models loaded together.
+
+## VoxCPM2 as the voice, 2026-12-31
+
+`--voice VCP2` runs VoxCPM2 in its own environment behind the live loop. Mai's test voice
+was invented from a text description, so it copies no real person. One English reference
+recording is used for all three languages. This is a trial, not a choice of model.
+
+- **Words:** Whisper large-v3 and Cohere Transcribe 2 read back 9 sample lines, 3 per
+  language. Apart from spelling and digits they matched, except that Whisper misheard
+  "マイだよ" in the Japanese greeting. Cohere read it correctly. Neither judges tones,
+  pitch accent or naturalness.
+- **Same voice across languages:** not settled. Speaker similarity to the reference was
+  0.75-0.80 for English, 0.59-0.69 for Japanese and 0.48-0.58 for Vietnamese. The score also
+  drops when only the language changes, so people have to judge it.
+- **Loudness:** the invented voice was quiet, peaking at 0.13-0.26. The output follows the
+  loudness of the reference, so `live.make_voice` now sets that to 0.7. A live run with the
+  louder reference peaked at 0.78.
+- **Speed on this 4-core CPU:** 7-11 s of work per second of speech, and 2.5-4 s to the
+  first sound. Live use needs a GPU, which has not been tried.
+- **Full loop:** one recorded English sentence went through the real server with TinyASR,
+  scripted replies and VoxCPM2, and the whole reply was spoken. Not tried with this voice:
+  the Claude replies, a real microphone, or interrupting the real model (a stand-in model
+  is used in the tests).
+- **Memory:** Cohere and VoxCPM2 together ran out of memory on this 15 GB machine. Whether
+  both fit on one 24 GB GPU has not been measured.

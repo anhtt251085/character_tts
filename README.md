@@ -134,7 +134,8 @@ to the list. It is GPL-3.0, so keep it to internal tests until counsel clears it
 
 A browser page where you speak and the character answers. It handles turn-taking and
 interruptions. Claude writes the replies, in the character described in
-[live/persona.md](live/persona.md) (a draft). The voice (`espeak-ng`) is a placeholder.
+[live/persona.md](live/persona.md) (a draft). The default voice
+(`espeak-ng`) is a robotic placeholder; VoxCPM2 can replace it, as shown below.
 
 ```bash
 sudo apt-get install -y espeak-ng
@@ -150,6 +151,29 @@ a file in this repository:
 ```bash
 read -rs TLA_ANTHROPIC_API_KEY && export TLA_ANTHROPIC_API_KEY
 ```
+
+For a natural voice, install VoxCPM2 (needs a GPU to keep up), then invent a voice for the
+character. It copies no real person. Listen to `private/voice/mai.wav` and change `--seed`
+or `--voice` until it fits:
+
+```bash
+.work/envs/live/bin/python -m bench.registry fetch VCP2
+```
+
+```bash
+bash bench/setup_envs.sh cu128 vcp2
+```
+
+```bash
+.work/envs/vcp2/bin/python -m live.make_voice --seed 7
+```
+
+```bash
+.work/envs/live/bin/python -m live.server --asr cohere --device cuda --voice VCP2
+```
+
+`python -m live.voice_samples` makes sample recordings and prints how fast the voice is.
+VCP2 is used here to try the app; the voice model has not been chosen.
 
 To run without a key, add `--brain scripted`: the character then only repeats what it hears.
 What the user says is sent to Anthropic as text. Audio stays on the host.

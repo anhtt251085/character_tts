@@ -13,6 +13,7 @@ import numpy as np
 from .brain import BrainError, sentences
 from .spoken import spoken
 from .turns import FRAME, SR, TurnTaker
+from .voice import VoiceError
 
 
 class Session:
@@ -99,7 +100,7 @@ class Session:
             raise
         except Exception as e:
             self._finish("error")
-            message = str(e) if isinstance(e, BrainError) else f"{type(e).__name__}: {e}"
+            message = str(e) if isinstance(e, (BrainError, VoiceError)) else f"{type(e).__name__}: {e}"
             await self.send({"type": "error", "turn": turn, "message": message})
 
     async def _speak(self, turn, lang):

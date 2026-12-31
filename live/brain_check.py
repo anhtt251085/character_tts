@@ -15,6 +15,7 @@ import numpy as np
 
 from bench.io import read_jsonl
 
+from .brain import BrainError
 from .claude_brain import MODEL, ClaudeBrain
 
 CASES = Path(__file__).with_name("brain_cases.jsonl")
@@ -66,7 +67,10 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--out", type=Path, default=Path("private/live/brain_check.md"))
     a = ap.parse_args()
-    text = asyncio.run(check(ClaudeBrain(a.model), read_jsonl(CASES)))
+    try:
+        text = asyncio.run(check(ClaudeBrain(a.model), read_jsonl(CASES)))
+    except BrainError as e:
+        raise SystemExit(f"Stopped: {e}")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(text, encoding="utf-8")
     print("wrote", a.out)

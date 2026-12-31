@@ -61,7 +61,7 @@ Replies come from Claude through the hosted API, streamed so the voice can start
 first sentence. Interrupting the character also cancels the request. If a safety filter
 declines a reply, another Claude model is tried before the character changes the subject.
 
-**No real reply has been generated yet**, because no key has been provided. The code was
+**No real reply has been generated yet**, because no working key was available. The code was
 tested through the official SDK against a local stand-in. Reply quality, delay and cost
 are unmeasured. `live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
 

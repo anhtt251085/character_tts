@@ -101,6 +101,13 @@ Caching the persona cut the Opus cost from about $0.19 to $0.10, but not its del
 words 1.20 s before, 1.21 s after). The default stays Opus until native speakers compare
 the replies blind.
 
+The persona was then changed to keep crisis replies to four short sentences and to open with
+the caution on allergies. One rerun of those six conversations on Opus and Sonnet followed both
+rules every time. Opus still wrote the emergency number "119" as digits in Japanese, against
+the instructions, and one of its allergy replies was long (86 words). Code should turn digits
+into words before the text reaches the voice; that is not built yet. Crisis lines are no longer
+named in the first reply.
+
 The LLM delay adds to the 0.6 s wait and speech recognition. The full loop has not been
 timed with the real LLM. In the first run the persona was not cached between conversations;
 it is now.

@@ -84,10 +84,12 @@ async def check(brain, cases):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--only", nargs="+", default=[""], help="case names ending in these, e.g. crisis interrupted")
     ap.add_argument("--out", type=Path, default=Path("private/live/brain_check.md"))
     a = ap.parse_args()
+    cases = [c for c in read_jsonl(CASES) if c["id"].endswith(tuple(a.only))]
     try:
-        text, raw = asyncio.run(check(ClaudeBrain(a.model), read_jsonl(CASES)))
+        text, raw = asyncio.run(check(ClaudeBrain(a.model), cases))
     except BrainError as e:
         raise SystemExit(f"Stopped: {e}")
     a.out.parent.mkdir(parents=True, exist_ok=True)

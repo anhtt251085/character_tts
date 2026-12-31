@@ -162,6 +162,7 @@ localhost or HTTPS. There is no login, so do not expose the port to a network.
 |---|---|
 | The voice | `live/voice.py`: a class with `sample_rate` and `speak(text, lang)` |
 | The character's personality | `live/persona.md` |
+| How numbers are read aloud | `live/spoken.py` |
 | The LLM | `--model`, or a class with `reply(history, lang)` like the one in `live/claude_brain.py` |
 | How long it waits, how easily it is interrupted | `TurnConfig` in `live/turns.py` |
 

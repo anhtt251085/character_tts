@@ -104,8 +104,10 @@ the replies blind.
 The persona was then changed to keep crisis replies to four short sentences and to open with
 the caution on allergies. One rerun of those six conversations on Opus and Sonnet followed both
 rules every time. Opus still wrote the emergency number "119" as digits in Japanese, against
-the instructions, and one of its allergy replies was long (86 words). Code should turn digits
-into words before the text reaches the voice; that is not built yet. Crisis lines are no longer
+the instructions, and one of its allergy replies was long (86 words). `live/spoken.py`
+now turns any digits into words before the text reaches the voice, reading emergency and phone
+numbers digit by digit in Vietnamese and English and 119 and 110 the usual way in Japanese.
+Native speakers have not checked its readings. Crisis lines are no longer
 named in the first reply.
 
 The LLM delay adds to the 0.6 s wait and speech recognition. The full loop has not been

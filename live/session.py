@@ -11,6 +11,7 @@ import time
 import numpy as np
 
 from .brain import BrainError, sentences
+from .spoken import spoken
 from .turns import FRAME, SR, TurnTaker
 
 
@@ -128,7 +129,7 @@ class Session:
                 reply["lines"].append((reply["seconds"], line))
                 entry["text"] = " ".join(t for _, t in reply["lines"])
                 await self.send({"type": "character_text", "turn": turn, "text": line})
-                async with contextlib.aclosing(self.voice.speak(line, lang)) as chunks:
+                async with contextlib.aclosing(self.voice.speak(spoken(line, lang), lang)) as chunks:
                     async for chunk in chunks:
                         self._mark("first_audio")
                         self.talking = True

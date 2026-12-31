@@ -44,7 +44,11 @@ class Voice:
     sample_rate = 1000
     closed = 0
 
+    def __init__(self):
+        self.texts = []
+
     async def speak(self, text, lang):
+        self.texts.append(text)
         try:
             for _ in range(4):
                 yield bytes(500)  # 0.25 s each
@@ -88,6 +92,19 @@ class Rig:
 
     def kinds(self):
         return [m["type"] for m in self.sent]
+
+
+def test_the_voice_gets_words_while_the_page_and_the_history_keep_digits():
+    async def go():
+        r = Rig(Brain("Gọi 115 ngay."))
+        await r.say()
+        await r.s.task
+        return r
+
+    r = asyncio.run(go())
+    assert r.voice.texts == ["Gọi một một năm ngay."]
+    assert [m["text"] for m in r.sent if m["type"] == "character_text"] == ["Gọi 115 ngay."]
+    assert r.s.history[-1]["text"] == "Gọi 115 ngay."
 
 
 def test_a_full_turn_reports_every_delay():

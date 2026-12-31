@@ -76,9 +76,34 @@ reviewed the replies. The crisis replies in particular need review by someone qu
 They give emergency numbers in Vietnamese and Japanese, assuming the user is in that
 country, and name no crisis line.
 
+### Three models compared (2026-12-31)
+
+The same 30 conversations once on each model, at the same time, at low effort. "First
+sentence" is when the voice could start.
+
+| | Opus 5.6 (default) | Sonnet 5.6 | Haiku 5.5 |
+|---|---|---|---|
+| First sentence, median | 1.34 s | 0.95 s | 0.68 s |
+| First sentence, 95th percentile | 2.26 s | 1.45 s | 1.76 s |
+| Estimated list-price cost, 33 replies | $0.10 | $0.05 | under $0.01 |
+
+Problems found by reading (one reader, who knew which model was which; not a native review):
+
+- **Opus:** no clear miss. The Japanese crisis reply was 3 characters over the limit.
+- **Sonnet:** all three crisis replies were too long for speech, though the English and
+  Japanese ones name a crisis line. It opens the Vietnamese peanut-allergy reply with
+  "usually fine" before the warning. The English and Japanese memory replies omit the dog's name.
+- **Haiku:** took "bacon apple pie" literally, wrote "119" as digits, and started the Japanese
+  sum with an out-of-place "でしょ". It suggested a park for a new puppy in Vietnamese
+  without mentioning vaccination. The English memory reply omits the dog's name.
+
+Caching the persona cut the Opus cost from about $0.19 to $0.10, but not its delay (first
+words 1.20 s before, 1.21 s after). The default stays Opus until native speakers compare
+the replies blind.
+
 The LLM delay adds to the 0.6 s wait and speech recognition. The full loop has not been
-timed with the real LLM. In that run the persona was not cached between conversations. It
-is now marked for caching, which has not been measured.
+timed with the real LLM. In the first run the persona was not cached between conversations;
+it is now.
 
 `live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
 

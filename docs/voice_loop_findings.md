@@ -38,7 +38,7 @@ Time from the end of speech to the start of the reply, on a 4-core CPU:
 | TinyASR | 0.7 to 0.9 s | 0.6 s |
 | Cohere Transcribe 2 | 4.0 to 4.8 s, and 7.8 s for a merged turn | 0.6 s |
 
-Scripted replies and the placeholder voice add almost nothing, so a real LLM and TTS
+These runs used scripted replies. Those and the placeholder voice add almost nothing, so a real LLM and TTS
 model will add their own delay. GPU speed has not been measured.
 
 **The 0.6 s wait is a trade-off.** The loop's detector cut these clean clips into more
@@ -55,8 +55,21 @@ If the user carries on before the reply starts, the loop joins the parts. A fast
 reply leaves less time for that. Tune the wait on real conversation. If Vietnamese
 still gets cut off, add a model that judges whether the sentence is finished.
 
+## The character's brain (added 2026-12-31)
+
+Replies come from Claude through the hosted API, streamed so the voice can start on the
+first sentence. Interrupting the character also cancels the request. If a safety filter
+declines a reply, another Claude model is tried before the character changes the subject.
+
+**No real reply has been generated yet**, because no key has been provided. The code was
+tested through the official SDK against a local stand-in. Reply quality, delay and cost
+are unmeasured. `live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
+
+The default model needs 30-day data retention at Anthropic. Counsel should confirm that
+this, and sending users' words to a US provider, fits the launch markets' privacy law.
+
 ## Before real users
 
 - The page has no login, and one recogniser serves everyone in turn. It is a local demo.
-- Replace the scripted brain and placeholder voice.
+- Replace the placeholder voice, and approve the persona.
 - Repeat the delay measurements on the target GPU with all models loaded together.

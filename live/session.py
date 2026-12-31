@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 
-from .brain import sentences
+from .brain import BrainError, sentences
 from .turns import FRAME, SR, TurnTaker
 
 
@@ -98,7 +98,8 @@ class Session:
             raise
         except Exception as e:
             self._finish("error")
-            await self.send({"type": "error", "turn": turn, "message": f"{type(e).__name__}: {e}"})
+            message = str(e) if isinstance(e, BrainError) else f"{type(e).__name__}: {e}"
+            await self.send({"type": "error", "turn": turn, "message": message})
 
     async def _speak(self, turn, lang):
         """Read text and make audio side by side, so a slow voice never holds up the brain."""

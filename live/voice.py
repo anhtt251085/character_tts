@@ -10,9 +10,21 @@ class EspeakVoice:
     """Robotic placeholder from espeak-ng, run as a separate program (GPL-3.0)."""
 
     sample_rate = 22050
+    def __init__(self):
+        self.tagger = None
+
+    def kana(self, text):
+        """espeak-ng cannot read kanji, so give it each word's reading instead."""
+        import fugashi
+
+        self.tagger = self.tagger or fugashi.Tagger()
+        return "".join(getattr(w.feature, "pron", None) or w.surface for w in self.tagger(text))
+
     names = {"vi": "vi", "en": "en-us", "ja": "ja"}
 
     async def speak(self, text, lang):
+        if lang == "ja":
+            text = self.kana(text)
         p = await asyncio.create_subprocess_exec(
             "espeak-ng", "-v", self.names[lang], "-s", "160", "--stdin", "--stdout",
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)

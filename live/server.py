@@ -18,6 +18,7 @@ from aiohttp import WSMsgType, web
 from asr.engines import ENGINES, load
 
 from .brain import ScriptedBrain
+from .claude_brain import MODEL, ClaudeBrain
 from .session import Session
 from .turns import SR
 from .voice import EspeakVoice
@@ -34,7 +35,16 @@ def make_vad():
     return lambda frame: model(torch.from_numpy(frame.copy()), SR).item()
 
 
-def make_app(engine, brain, voice, log_path, vad=make_vad):
+def make_log(path):
+    def log(row):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": round(time.time(), 3), **row}) + "\n")
+
+    return log
+
+
+def make_app(engine, brain, voice, log, vad=make_vad):
     busy = asyncio.Lock()  # one recogniser, so one clip at a time across conversations
 
     async def transcribe(audio, lang):
@@ -52,11 +62,6 @@ def make_app(engine, brain, voice, log_path, vad=make_vad):
         except asyncio.CancelledError:
             wanted = False
             raise
-
-    def log(row):
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(log_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"at": round(time.time(), 3), **row}) + "\n")
 
     async def page(request):
         return web.FileResponse(HERE / "index.html")
@@ -98,12 +103,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--asr", choices=list(ENGINES), default="cohere")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--brain", choices=["claude", "scripted"], default="claude")
+    ap.add_argument("--model", default=MODEL, help="Claude model; only with --brain claude")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--log", type=Path, default=Path("private/live/turns.jsonl"))
     a = ap.parse_args()
     make_vad()  # the first load is slow; do it before anyone connects
-    app = make_app(load(a.asr, a.device), ScriptedBrain(), EspeakVoice(), a.log)
+    log = make_log(a.log)
+    brain = ClaudeBrain(a.model, log=log) if a.brain == "claude" else ScriptedBrain()
+    app = make_app(load(a.asr, a.device), brain, EspeakVoice(), log)
     web.run_app(app, host=a.host, port=a.port)
 
 

@@ -25,7 +25,7 @@ for env in "$@"; do
     mn100) pip mn100 torch==2.7.0 torchaudio==2.7.0 transformers==4.57.1 sentencepiece numpy ;;
     score) pip score torch==2.8.0 torchaudio==2.8.0 faster-whisper "transformers>=5.27.0" speechbrain requests librosa huggingface_hub pytest ;;
     live)  pip live torch==2.8.0 torchaudio==2.8.0 faster-whisper "transformers>=5.27.0" librosa huggingface_hub \
-             "silero-vad==6.3" onnxruntime aiohttp pytest ;;
+             "silero-vad==6.3" onnxruntime aiohttp "anthropic>=2.25,<3" "fugashi[unidic-lite]" pytest ;;
     *) echo "unknown env: $env" >&2; exit 1 ;;
   esac
   uv pip freeze -q -p ".work/envs/$env" > ".work/envs/$env.lock"

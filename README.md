@@ -133,8 +133,8 @@ to the list. It is GPL-3.0, so keep it to internal tests until counsel clears it
 ## Talk to the character (live loop)
 
 A browser page where you speak and the character answers. It handles turn-taking and
-interruptions. The voice (`espeak-ng`) and the replies are placeholders: it repeats what
-it heard and understands nothing.
+interruptions. Claude writes the replies, in the character described in
+[live/persona.md](live/persona.md) (a draft). The voice (`espeak-ng`) is a placeholder.
 
 ```bash
 sudo apt-get install -y espeak-ng
@@ -144,6 +144,16 @@ sudo apt-get install -y espeak-ng
 .work/envs/live/bin/python -m live.server --asr cohere --device cuda
 ```
 
+The replies need a Claude API key. Set it in the shell that starts the server, never in
+a file in this repository:
+
+```bash
+read -rs TLA_ANTHROPIC_API_KEY && export TLA_ANTHROPIC_API_KEY
+```
+
+To run without a key, add `--brain scripted`: the character then only repeats what it hears.
+What the user says is sent to Anthropic as text. Audio stays on the host.
+
 Open http://localhost:8765 in Chrome. For a remote host, forward the port first with
 `ssh -L 8765:localhost:8765 HOST`, because browsers allow the microphone only on
 localhost or HTTPS. There is no login, so do not expose the port to a network.
@@ -151,11 +161,19 @@ localhost or HTTPS. There is no login, so do not expose the port to a network.
 | To change | Edit |
 |---|---|
 | The voice | `live/voice.py`: a class with `sample_rate` and `speak(text, lang)` |
-| The character's brain | `live/brain.py`: a class with `reply(history, lang)` |
+| The character's personality | `live/persona.md` |
+| The LLM | `--model`, or a class with `reply(history, lang)` like the one in `live/claude_brain.py` |
 | How long it waits, how easily it is interrupted | `TurnConfig` in `live/turns.py` |
 
-Delays go to `private/live/turns.jsonl`, in milliseconds after the user stops talking.
-Audio and words are not saved.
+Delays and token counts go to `private/live/turns.jsonl`. Turn delays are in milliseconds
+after the user stops talking. Audio and words are not saved.
+
+To judge the character without speaking, run 30 test conversations in three languages and
+read the result. This makes about 30 paid API calls:
+
+```bash
+.work/envs/live/bin/python -m live.brain_check
+```
 
 ## Recording and review
 
@@ -172,4 +190,4 @@ Draft consent form, recording guide, scripts and reviewer guide:
 - With one speaker, reports give no confidence interval.
 - Reports never rank models. ASR error and speaker cosine are diagnostics.
 
-Tests: `.work/envs/score/bin/python -m pytest -q`
+Tests: `.work/envs/live/bin/python -m pytest -q`

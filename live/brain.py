@@ -1,4 +1,4 @@
-"""What the character says. Replace ScriptedBrain with the real LLM later.
+"""What the character says: ClaudeBrain (live/claude_brain.py), or fixed lines without a key.
 
 A brain has one method, `reply(history, lang)`: an async generator of text pieces,
 as an LLM streams them. `history` is a list of {"role", "text"}, ending with the
@@ -6,6 +6,12 @@ user's turn; an assistant entry holds only what the user actually heard. The
 generator is closed when the user interrupts, so clean up in `finally`.
 """
 import re
+
+
+
+class BrainError(RuntimeError):
+    """A failure with a message fit to show on the page."""
+
 
 LINES = {
     "vi": ["Mình nghe rồi nhé. Bạn vừa nói: {text}. Bạn kể thêm cho mình nghe đi!",

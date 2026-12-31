@@ -73,7 +73,7 @@ def test_reply_streams_and_logs_cost_without_words():
         headers, body = seen["requests"][0]
         assert body["stream"] and body["fallbacks"] == "default" and body["output_config"] == {"effort": "low"}
         assert "server-side-fallback-2026-07-01" in headers["anthropic-beta"]
-        assert "Speak Vietnamese" in body["system"] and body["messages"] == [{"role": "user", "content": "Hello"}]
+        assert "Speak Vietnamese" in body["system"][0]["text"] and body["system"][0]["cache_control"] and body["messages"] == [{"role": "user", "content": "Hello"}]
         assert rows[0]["cache_read"] == 700 and rows[0]["model"] == "served" and "Hi" not in str(rows)
 
     with_api(test)

@@ -61,9 +61,26 @@ Replies come from Claude through the hosted API, streamed so the voice can start
 first sentence. Interrupting the character also cancels the request. If a safety filter
 declines a reply, another Claude model is tried before the character changes the subject.
 
-**No real reply has been generated yet**, because no working key was available. The code was
-tested through the official SDK against a local stand-in. Reply quality, delay and cost
-are unmeasured. `live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
+First real run on 2026-12-31: the 30 test conversations, 33 replies, one run, from a cloud
+container.
+
+| | |
+|---|---|
+| First words from the LLM | 1.2 s median, 1.9 s 95th percentile |
+| Cost | about $0.19 in total at list price, or half a cent per reply |
+| Automatic checks | 29 of 30 passed; the Vietnamese crisis reply was slightly long (85 words, limit 80) |
+
+By reading: the English memory reply never says the dog's name, as that test asks, though
+it does follow the conversation. No other clear miss was found, but no native speaker has
+reviewed the replies. The crisis replies in particular need review by someone qualified.
+They give emergency numbers in Vietnamese and Japanese, assuming the user is in that
+country, and name no crisis line.
+
+The LLM delay adds to the 0.6 s wait and speech recognition. The full loop has not been
+timed with the real LLM. In that run the persona was not cached between conversations. It
+is now marked for caching, which has not been measured.
+
+`live/persona.md` and `live/brain_cases.jsonl` are drafts for review.
 
 The default model needs 30-day data retention at Anthropic. Counsel should confirm that
 this, and sending users' words to a US provider, fits the launch markets' privacy law.

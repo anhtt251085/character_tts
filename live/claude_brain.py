@@ -48,9 +48,13 @@ class ClaudeBrain:
                 model=self.model,
                 max_tokens=4000,  # covers hidden thinking too; the persona keeps speech short
                 output_config={"effort": "low"},  # least thinking, so the first words come sooner
-                system=f"{self.persona}\n\nSpeak {LANGUAGE[lang]}, unless the user asks for another language.",
+                system=[{
+                    "type": "text",
+                    "text": f"{self.persona}\n\nSpeak {LANGUAGE[lang]}, unless the user asks for another language.",
+                    "cache_control": {"type": "ephemeral"},  # shared by every conversation in this language
+                }],
                 messages=to_messages(history),
-                cache_control={"type": "ephemeral"},
+                cache_control={"type": "ephemeral"},  # this conversation so far
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",  # another Claude model answers if a safety filter misfires
             ) as stream:
